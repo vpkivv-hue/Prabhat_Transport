@@ -1,0 +1,2290 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f3d91">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Prabhat Diary">
+<title>Prabhat Transport & Family Diary</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230f3d91'/><text x='32' y='43' font-size='34' text-anchor='middle'>🚛</text></svg>">
+<style>
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --primary: #0f3d91;
+  --primary-2: #1d4ed8;
+  --accent: #d97706;
+  --success: #15803d;
+  --success-bg: #dcfce7;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --border: #cbd5e1;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  --radius: 16px;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #131c31;
+  --surface-2: #1e293b;
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --primary: #3b82f6;
+  --primary-2: #2563eb;
+  --accent: #f59e0b;
+  --success: #4ade80;
+  --success-bg: rgba(34, 197, 94, 0.16);
+  --danger: #f87171;
+  --danger-bg: rgba(239, 68, 68, 0.18);
+  --warn: #fbbf24;
+  --warn-bg: rgba(245, 158, 11, 0.18);
+  --border: #334155;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', sans-serif;
+  background: var(--bg); color: var(--text); padding-bottom: 84px;
+  transition: background 0.25s, color 0.25s; overflow-x: hidden;
+}
+.hidden { display: none !important; }
+
+/* Lock Screen */
+#lockScreen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: linear-gradient(155deg, #0b2a66 0%, #1d4ed8 55%, #0f172a 100%);
+  display: flex; align-items: center; justify-content: center; padding: 18px;
+  overflow-y: auto; transition: opacity 0.45s ease, transform 0.45s ease;
+}
+#lockScreen.unlocking { opacity: 0; transform: scale(1.06); pointer-events: none; }
+.lock-card {
+  width: 100%; max-width: 400px; background: var(--surface); color: var(--text);
+  border-radius: 24px; padding: 24px 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  border: 1px solid var(--border); animation: popIn 0.35s cubic-bezier(.18,.89,.32,1.28);
+}
+.lock-card.shake { animation: shake 0.4s; }
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-9px)} 40%,80%{transform:translateX(9px)}
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.9) translateY(14px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.lock-top-bar { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
+.lock-owner {
+  display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 16px;
+}
+.owner-avatar-lg {
+  width: 74px; height: 74px; border-radius: 50%; object-fit: cover;
+  border: 3px solid var(--accent); box-shadow: 0 6px 18px rgba(0,0,0,0.25); cursor: pointer;
+}
+.owner-badge-text {
+  font-size: 12px; font-weight: 700; color: var(--accent); margin-top: 6px; letter-spacing: 0.3px;
+}
+
+/* Header & Highway Animation */
+.app-header {
+  position: sticky; top: 0; z-index: 100;
+  background: linear-gradient(135deg, #0b2a66 0%, #1e40af 65%, #1d4ed8 100%);
+  color: #fff; padding: 12px 14px 10px; box-shadow: 0 4px 16px rgba(15, 61, 145, 0.3);
+  overflow: hidden;
+}
+[data-theme="dark"] .app-header {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #1d4ed8 100%);
+}
+.header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; z-index: 2; }
+.owner-pill {
+  display: flex; align-items: center; gap: 10px; cursor: pointer; min-width: 0;
+}
+.owner-avatar {
+  width: 46px; height: 46px; border-radius: 50%; object-fit: cover;
+  border: 2.5px solid #fbbf24; flex-shrink: 0; background: #1e293b;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.owner-meta { min-width: 0; }
+.app-title { font-size: 15px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.owned-by { font-size: 11px; font-weight: 700; color: #fde68a; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.icon-btn {
+  background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+  border-radius: 10px; padding: 6px 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px; transition: transform 0.2s, background 0.2s;
+}
+.icon-btn:active { transform: scale(0.92); }
+.theme-spin { display: inline-block; transition: transform 0.45s cubic-bezier(.18,.89,.32,1.28); }
+.theme-spin.rotated { transform: rotate(360deg); }
+
+/* Highway Strip */
+.highway-strip {
+  position: relative; height: 22px; margin-top: 8px; border-radius: 8px;
+  background: rgba(15, 23, 42, 0.35); overflow: hidden; border: 1px solid rgba(255,255,255,0.12);
+}
+.road-dashes {
+  position: absolute; top: 50%; left: 0; width: 200%; height: 2px; margin-top: -1px;
+  background: repeating-linear-gradient(90deg, rgba(253,224,71,0.75) 0 14px, transparent 14px 28px);
+  animation: roadMove 2.6s linear infinite;
+}
+@keyframes roadMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.cruiser {
+  position: absolute; top: 1px; font-size: 15px; line-height: 20px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.4));
+}
+.cruiser.truck { animation: driveTruck 11s linear infinite; }
+.cruiser.bike { animation: driveBike 7.5s linear infinite; }
+@keyframes driveTruck { from { left: -30px; } to { left: 105%; } }
+@keyframes driveBike { from { left: 105%; } to { left: -30px; } }
+
+/* Main Container */
+.container { max-width: 780px; margin: 0 auto; padding: 12px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow);
+  animation: fadeUp 0.25s ease;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.card-title { font-size: 16px; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* Stats Grid */
+.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+.stat-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 12px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+}
+.stat-label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+.stat-val { font-size: 20px; font-weight: 900; margin-top: 4px; color: var(--text); }
+.stat-box.green { border-left: 4px solid var(--success); }
+.stat-box.green .stat-val { color: var(--success); }
+.stat-box.red { border-left: 4px solid var(--danger); }
+.stat-box.red .stat-val { color: var(--danger); }
+.stat-box.amber { border-left: 4px solid var(--accent); }
+.stat-box.amber .stat-val { color: var(--accent); }
+.stat-box.blue { border-left: 4px solid var(--primary); }
+.stat-box.blue .stat-val { color: var(--primary); }
+
+/* Buttons & Ripple */
+.btn {
+  position: relative; overflow: hidden; border: none; border-radius: 12px;
+  padding: 11px 14px; font-size: 14px; font-weight: 800; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: transform 0.15s, opacity 0.2s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-success { background: var(--success); color: #fff; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+.btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 9px; }
+.btn-block { width: 100%; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ripple {
+  position: absolute; border-radius: 50%; background: rgba(255,255,255,0.4);
+  transform: scale(0); animation: rippleAnim 0.55s linear; pointer-events: none;
+}
+@keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+
+/* Forms */
+.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.form-full { grid-column: 1 / -1; }
+label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+input, select, textarea {
+  width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border);
+  background: var(--bg); color: var(--text); font-size: 14px; font-weight: 600;
+  font-family: inherit; outline: none; transition: border-color 0.2s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+/* Badges & Alerts */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px;
+  font-size: 11px; font-weight: 800;
+}
+.badge-green { background: var(--success-bg); color: var(--success); }
+.badge-red { background: var(--danger-bg); color: var(--danger); }
+.badge-amber { background: var(--warn-bg); color: var(--warn); }
+.badge-blue { background: rgba(59,130,246,0.16); color: var(--primary); }
+.pulse { animation: pulseAlert 1.6s infinite; }
+@keyframes pulseAlert {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+  50% { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0); }
+}
+
+/* Vehicle Card & Progress Bar */
+.vehicle-card {
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px;
+  padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow); cursor: pointer;
+  transition: transform 0.18s, border-color 0.2s;
+}
+.vehicle-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+.v-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.v-num { font-size: 17px; font-weight: 900; letter-spacing: 0.4px; }
+.v-sub { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+.progress-wrap { margin-top: 10px; }
+.progress-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+.progress-bar { height: 9px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 99px; transition: width 0.7s ease; }
+
+/* Sub-tabs */
+.sub-tabs {
+  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+  scrollbar-width: none;
+}
+.sub-tabs::-webkit-scrollbar { display: none; }
+.sub-tab {
+  flex: 1; min-width: max-content; padding: 9px 12px; border-radius: 12px;
+  border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+  font-size: 13px; font-weight: 800; cursor: pointer; text-align: center;
+}
+.sub-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* List Items */
+.item-card {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  padding: 11px; margin-bottom: 9px;
+}
+.item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.item-title { font-size: 14px; font-weight: 800; }
+.item-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; line-height: 1.45; }
+.item-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+/* Bar Chart */
+.chart-wrap { display: flex; align-items: flex-end; justify-content: space-around; height: 155px; padding: 14px 8px 6px; background: var(--bg); border-radius: 12px; border: 1px solid var(--border); gap: 10px; }
+.chart-col { display: flex; flex-direction: column; align-items: center; flex: 1; height: 100%; justify-content: flex-end; }
+.chart-bar { width: 100%; max-width: 56px; border-radius: 10px 10px 4px 4px; transition: height 0.8s cubic-bezier(.22,1,.36,1); min-height: 4px; }
+.chart-val { font-size: 11px; font-weight: 800; margin-bottom: 4px; text-align: center; }
+.chart-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-top: 6px; text-align: center; }
+
+/* Bottom Navigation (6 Tabs) */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+  background: var(--surface); border-top: 1.5px solid var(--border);
+  display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 2px 8px;
+  box-shadow: 0 -4px 16px rgba(0,0,0,0.08);
+}
+.nav-item {
+  border: none; background: transparent; color: var(--text-muted); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px;
+  font-size: 10px; font-weight: 800; position: relative;
+}
+.nav-item .ico { font-size: 19px; line-height: 1.1; transition: transform 0.2s; }
+.nav-item.active { color: var(--primary); }
+.nav-item.active .ico { transform: translateY(-2px) scale(1.1); }
+.nav-dot {
+  position: absolute; top: 2px; right: 16%; width: 8px; height: 8px; border-radius: 50%; background: var(--danger);
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 500; background: rgba(15,23,42,0.72);
+  display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
+}
+.modal-box {
+  width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto;
+  background: var(--surface); color: var(--text); border-radius: 20px; padding: 18px;
+  border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  animation: popIn 0.28s cubic-bezier(.18,.89,.32,1.28);
+}
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.close-x { background: var(--surface-2); color: var(--text); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; font-weight: 800; cursor: pointer; }
+
+/* Ideal Invoice Preview */
+.invoice-paper {
+  background: #ffffff; color: #0f172a; border: 2px solid #0f3d91; border-radius: 12px;
+  padding: 16px; font-size: 13px;
+}
+.inv-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f3d91; padding-bottom: 10px; margin-bottom: 10px; gap: 10px; }
+.inv-brand { font-size: 18px; font-weight: 900; color: #0f3d91; }
+.inv-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+.inv-table th, .inv-table td { border: 1px solid #cbd5e1; padding: 7px 8px; text-align: left; }
+.inv-table th { background: #eff6ff; color: #0f3d91; font-weight: 800; }
+.inv-pay-box {
+  display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  background: #f8fafc; border: 1px dashed #64748b; border-radius: 10px; padding: 10px; margin-top: 10px;
+}
+.inv-qr { width: 110px; height: 110px; object-fit: contain; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; }
+
+/* Toast */
+#toast {
+  position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-90px);
+  z-index: 99999; background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 99px;
+  font-size: 13px; font-weight: 700; box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+  display: flex; align-items: center; gap: 8px; transition: transform 0.35s cubic-bezier(.18,.89,.32,1.28);
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+@media print {
+  body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+  .app-header, .bottom-nav, .no-print, #lockScreen, #toast { display: none !important; }
+  .modal-backdrop { position: static !important; background: #fff !important; padding: 0 !important; }
+  .modal-box { box-shadow: none !important; border: none !important; max-width: 100% !important; max-height: none !important; padding: 0 !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Toast Notification -->
+<div id="toast"><span id="toastIcon">✅</span><span id="toastMsg">Saved</span></div>
+
+<!-- Password Lock Screen -->
+<div id="lockScreen">
+  <div class="lock-card" id="lockCard">
+    <div class="lock-top-bar">
+      <button class="btn btn-outline btn-sm" onclick="toggleLang()" id="lockLangBtn">EN / हिं</button>
+      <button class="btn btn-outline btn-sm" onclick="toggleTheme()" id="lockThemeBtn">🌙</button>
+    </div>
+    <div class="lock-owner">
+      <img id="lockOwnerImg" class="owner-avatar-lg" alt="Prabhat Vishwakarma" onclick="openOwnerModal()">
+      <div class="owner-badge-text">Owned by Prabhat Vishwakarma</div>
+      <h2 id="lockHeading" style="margin:8px 0 4px;font-size:19px;"></h2>
+      <div id="lockSub" style="font-size:12px;color:var(--text-muted);"></div>
+    </div>
+
+    <!-- Setup Form (First Time) -->
+    <form id="setupPassForm" class="hidden" onsubmit="handleSetupPassword(event)">
+      <div style="margin-bottom:10px;">
+        <label data-i18n="newPass"></label>
+        <input type="password" id="setupPass" required minlength="4" placeholder="••••">
+      </div>
+      <div style="margin-bottom:10px;">
+        <label data-i18n="confirmPass"></label>
+        <input type="password" id="setupPass2" required minlength="4" placeholder="••••">
+      </div>
+      <div style="margin-bottom:10px;">
+        <label data-i18n="recMobile"></label>
+        <input type="tel" id="setupMobile" required placeholder="9876543210">
+      </div>
+      <div style="margin-bottom:14px;">
+        <label data-i18n="passHint"></label>
+        <input type="text" id="setupHint" required placeholder="e.g. Meri bike ka number / जन्म वर्ष">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" data-i18n="saveAndOpen"></button>
+    </form>
+
+    <!-- Login Form -->
+    <form id="loginPassForm" class="hidden" onsubmit="handleLogin(event)">
+      <div style="margin-bottom:12px;">
+        <label data-i18n="enterPass"></label>
+        <input type="password" id="loginPass" required placeholder="••••">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" style="margin-bottom:10px;" data-i18n="unlockBtn"></button>
+      <button type="button" class="btn btn-outline btn-block btn-sm" onclick="showForgotForm()" data-i18n="forgotPass"></button>
+    </form>
+
+    <!-- Forgot Password Form -->
+    <form id="forgotPassForm" class="hidden" onsubmit="handleForgotReset(event)">
+      <div class="item-card" style="margin-bottom:10px;background:var(--warn-bg);border-color:var(--accent);">
+        <strong data-i18n="savedHintLbl"></strong>: <span id="forgotHintDisplay"></span>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label data-i18n="enterRecMobile"></label>
+        <input type="tel" id="forgotMobile" required placeholder="10-digit mobile">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label data-i18n="setNewPass"></label>
+        <input type="password" id="forgotNewPass" required minlength="4" placeholder="••••">
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-success" style="flex:1;" data-i18n="resetPassBtn"></button>
+        <button type="button" class="btn btn-outline" onclick="renderLockScreen()" data-i18n="backBtn"></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- App Header -->
+<header class="app-header">
+  <div class="header-row">
+    <div class="owner-pill" onclick="openOwnerModal()">
+      <img id="headerOwnerImg" class="owner-avatar" alt="Prabhat Vishwakarma">
+      <div class="owner-meta">
+        <div class="app-title" data-i18n="appTitle"></div>
+        <div class="owned-by">Owned by Prabhat Vishwakarma</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="toggleLang()" id="langBtn">EN</button>
+      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn"><span class="theme-spin" id="themeIcon">🌙</span></button>
+      <button class="icon-btn" onclick="lockAppNow()" title="Lock">🔒</button>
+    </div>
+  </div>
+  <div class="highway-strip" aria-hidden="true">
+    <div class="road-dashes"></div>
+    <div class="cruiser truck">🚛</div>
+    <div class="cruiser bike">🏍️</div>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="container" id="mainApp">
+  <!-- TAB 1: VEHICLES -->
+  <section id="tab-vehicles" class="tab-section">
+    <div id="vehiclesListView">
+      <div id="alertsBanner"></div>
+      <div class="stats-grid" id="homeQuickStats"></div>
+      <div class="card">
+        <div class="card-title">
+          <span data-i18n="myVehicles"></span>
+          <button class="btn btn-primary btn-sm" onclick="openAddVehicleModal()" data-i18n="addVehicleBtn"></button>
+        </div>
+        <div id="vehicleCardsContainer"></div>
+      </div>
+    </div>
+
+    <!-- Single Vehicle Workspace -->
+    <div id="vehicleDetailView" class="hidden">
+      <div class="card" style="padding:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="closeVehicleDetail()" data-i18n="backToGarage"></button>
+          <div style="text-align:right;">
+            <div id="vdTitle" style="font-size:17px;font-weight:900;"></div>
+            <div id="vdSub" style="font-size:12px;color:var(--text-muted);font-weight:700;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sub-tabs" id="vehicleSubTabs"></div>
+      <div id="vehicleSubContent"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: BILLS -->
+  <section id="tab-bills" class="tab-section hidden">
+    <div class="sub-tabs">
+      <button class="sub-tab active" onclick="switchBillSub('create', this)" data-i18n="billCreateTab"></button>
+      <button class="sub-tab" onclick="switchBillSub('history', this)" data-i18n="billHistoryTab"></button>
+      <button class="sub-tab" onclick="switchBillSub('settings', this)" data-i18n="billSettingsTab"></button>
+    </div>
+    <div id="billSubContent"></div>
+  </section>
+
+  <!-- TAB 3: DUES -->
+  <section id="tab-dues" class="tab-section hidden">
+    <div class="stats-grid" id="duesSummaryGrid"></div>
+    <div class="card">
+      <div class="card-title"><span data-i18n="pendingDuesTitle"></span></div>
+      <div id="duesListContainer"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: FAMILY -->
+  <section id="tab-family" class="tab-section hidden">
+    <div class="stats-grid" id="familyStatsGrid"></div>
+    <div class="card">
+      <div class="card-title">
+        <span data-i18n="familyMembersTitle"></span>
+        <button class="btn btn-primary btn-sm" onclick="openAddMemberModal()" data-i18n="addMemberBtn"></button>
+      </div>
+      <div id="familyMembersList"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <span data-i18n="familyExpTitle"></span>
+        <button class="btn btn-accent btn-sm" onclick="openAddFamilyExpModal()" data-i18n="addExpBtn"></button>
+      </div>
+      <div id="familyExpList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: OTHER DOCS -->
+  <section id="tab-docs" class="tab-section hidden">
+    <div class="card">
+      <div class="card-title">
+        <span data-i18n="otherDocsTitle"></span>
+        <button class="btn btn-primary btn-sm" onclick="openAddDocModal('personal')" data-i18n="addDocBtn"></button>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;" data-i18n="otherDocsHint"></div>
+      <div id="personalDocsList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 6: REPORTS & BACKUP -->
+  <section id="tab-reports" class="tab-section hidden">
+    <div class="card">
+      <div class="card-title"><span data-i18n="reportsTitle"></span></div>
+      <div class="sub-tabs" id="reportPeriodTabs">
+        <button class="sub-tab active" onclick="setReportPeriod('daily', this)" data-i18n="daily"></button>
+        <button class="sub-tab" onclick="setReportPeriod('weekly', this)" data-i18n="weekly"></button>
+        <button class="sub-tab" onclick="setReportPeriod('monthly', this)" data-i18n="monthly"></button>
+        <button class="sub-tab" onclick="setReportPeriod('yearly', this)" data-i18n="yearly"></button>
+      </div>
+      <div class="form-grid" style="margin-bottom:12px;">
+        <div>
+          <label data-i18n="selectDateLbl"></label>
+          <input type="date" id="reportDateInput" onchange="renderReports()">
+        </div>
+        <div>
+          <label data-i18n="filterVehicleLbl"></label>
+          <select id="reportVehicleFilter" onchange="renderReports()"></select>
+        </div>
+      </div>
+      <div class="stats-grid" id="reportStatsGrid"></div>
+      <div style="margin:12px 0;">
+        <div style="font-size:13px;font-weight:800;margin-bottom:6px;" data-i18n="chartTitle"></div>
+        <div class="chart-wrap" id="reportChart"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-success btn-sm" onclick="exportExcel()" data-i18n="exportExcelBtn"></button>
+        <button class="btn btn-primary btn-sm" onclick="exportCSV()" data-i18n="exportCsvBtn"></button>
+        <button class="btn btn-outline btn-sm" onclick="window.print()" data-i18n="printPdfBtn"></button>
+      </div>
+    </div>
+
+    <!-- Backup & Restore -->
+    <div class="card">
+      <div class="card-title"><span data-i18n="backupTitle"></span></div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;" data-i18n="backupHint"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-sm" onclick="exportFullBackup()" data-i18n="downloadBackupBtn"></button>
+        <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
+          <span data-i18n="restoreBackupBtn"></span>
+          <input type="file" accept=".json" style="display:none;" onchange="restoreFullBackup(event)">
+        </label>
+      </div>
+    </div>
+
+    <!-- Security Settings -->
+    <div class="card">
+      <div class="card-title"><span data-i18n="securityTitle"></span></div>
+      <form onsubmit="handleChangePassword(event)">
+        <div class="form-grid">
+          <div class="form-full">
+            <label data-i18n="currPass"></label>
+            <input type="password" id="secCurrPass" required>
+          </div>
+          <div>
+            <label data-i18n="newPass"></label>
+            <input type="password" id="secNewPass" required minlength="4">
+          </div>
+          <div>
+            <label data-i18n="recMobile"></label>
+            <input type="tel" id="secMobile" required>
+          </div>
+          <div class="form-full">
+            <label data-i18n="passHint"></label>
+            <input type="text" id="secHint" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-accent btn-sm" style="margin-top:10px;" data-i18n="updatePassBtn"></button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav no-print">
+  <button class="nav-item active" onclick="switchTab('vehicles', this)"><span class="ico">🚛</span><span data-i18n="navVehicles"></span></button>
+  <button class="nav-item" onclick="switchTab('bills', this)"><span class="ico">🧾</span><span data-i18n="navBills"></span></button>
+  <button class="nav-item" onclick="switchTab('dues', this)"><span class="ico">💰</span><span data-i18n="navDues"></span><span id="duesDot" class="nav-dot hidden"></span></button>
+  <button class="nav-item" onclick="switchTab('family', this)"><span class="ico">👨‍👩‍👧</span><span data-i18n="navFamily"></span></button>
+  <button class="nav-item" onclick="switchTab('docs', this)"><span class="ico">📁</span><span data-i18n="navDocs"></span></button>
+  <button class="nav-item" onclick="switchTab('reports', this)"><span class="ico">📊</span><span data-i18n="navReports"></span></button>
+</nav>
+
+<!-- Universal Modal -->
+<div id="appModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <div class="modal-head no-print">
+      <h3 id="modalTitle" style="margin:0;font-size:17px;"></h3>
+      <button class="close-x" onclick="closeModal()">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ================= EMBEDDED PERMANENT ASSETS ================= */
+const DEFAULT_OWNER_PHOTO = "data:image/jpeg;base64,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";
+const DEFAULT_UPI_QR = "__UPI_QR_B64__";
+
+/* ================= STORAGE & INDEXEDDB ================= */
+const LS_KEY = 'prabhat_transport_diary_v4';
+const DB_NAME = 'PrabhatDiaryFilesDB';
+const DB_STORE = 'files';
+let idb = null;
+
+function initIDB() {
+  return new Promise((resolve) => {
+    if (!window.indexedDB) return resolve(null);
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE, { keyPath: 'id' });
+    };
+    req.onsuccess = (e) => { idb = e.target.result; resolve(idb); };
+    req.onerror = () => resolve(null);
+  });
+}
+function saveFileIDB(id, name, type, dataUrl) {
+  return new Promise((resolve, reject) => {
+    if (!idb) return reject('No IDB');
+    const tx = idb.transaction(DB_STORE, 'readwrite');
+    tx.objectStore(DB_STORE).put({ id, name, type, dataUrl, savedAt: Date.now() });
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject('Save failed');
+  });
+}
+function getFileIDB(id) {
+  return new Promise((resolve) => {
+    if (!idb) return resolve(null);
+    const tx = idb.transaction(DB_STORE, 'readonly');
+    const req = tx.objectStore(DB_STORE).get(id);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => resolve(null);
+  });
+}
+function deleteFileIDB(id) {
+  return new Promise((resolve) => {
+    if (!idb) return resolve();
+    const tx = idb.transaction(DB_STORE, 'readwrite');
+    tx.objectStore(DB_STORE).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => resolve();
+  });
+}
+function getAllFilesIDB() {
+  return new Promise((resolve) => {
+    if (!idb) return resolve([]);
+    const tx = idb.transaction(DB_STORE, 'readonly');
+    const req = tx.objectStore(DB_STORE).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => resolve([]);
+  });
+}
+
+/* ================= STATE ================= */
+const defaultState = {
+  lang: 'hi',
+  theme: 'light',
+  auth: null, // { pass, mobile, hint }
+  ownerPhoto: DEFAULT_OWNER_PHOTO,
+  vehicles: [], // { id, type:'truck'|'bike', number, name, odo, serviceInterval }
+  trips: [], // { id, vehicleId, date, from, to, ret, fare, paid, due, party, phone, otherExp, notes }
+  fuels: [], // { id, vehicleId, date, odo, litres, amount, note }
+  services: [], // { id, vehicleId, date, odo, work, mechanic, cost, nextDueKm }
+  docs: [], // { id, scope:'vehicle'|'personal', vehicleId, docType, title, expiry, fileId, fileName, fileType }
+  bills: [], // { id, billNo, tripId, date, vehicleNo, party, phone, route, fare, extra, total, paid, due, notes }
+  billSeq: 1,
+  paymentSettings: {
+    bizName: 'Prabhat Transport Service',
+    phone: '',
+    address: '',
+    upiId: '',
+    upiQr: DEFAULT_UPI_QR === '__UPI_QR_' + 'B64__' ? '' : DEFAULT_UPI_QR,
+    bankName: '',
+    accHolder: 'Prabhat Vishwakarma',
+    accNo: '',
+    ifsc: ''
+  },
+  familyMembers: [], // { id, name, relation, note }
+  familyExpenses: [] // { id, date, memberId, memberName, category, amount, note }
+};
+
+let state = loadState();
+let activeTab = 'vehicles';
+let activeVehicleId = null;
+let activeVehicleSub = 'trips';
+let activeBillSub = 'create';
+let reportPeriod = 'monthly';
+let isUnlocked = false;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(defaultState));
+    const parsed = JSON.parse(raw);
+    const merged = Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+    if (!merged.ownerPhoto) merged.ownerPhoto = DEFAULT_OWNER_PHOTO;
+    merged.paymentSettings = Object.assign({}, defaultState.paymentSettings, parsed.paymentSettings || {});
+    if (!merged.paymentSettings.upiQr && DEFAULT_UPI_QR && !DEFAULT_UPI_QR.startsWith('__UPI')) {
+      merged.paymentSettings.upiQr = DEFAULT_UPI_QR;
+    }
+    return merged;
+  } catch (e) {
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+}
+function saveState() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { showToast('Storage full! Please backup & clear old files.', '⚠️'); }
+}
+
+/* ================= I18N DICTIONARY ================= */
+const I18N = {
+  hi: {
+    appTitle: 'प्रभात ट्रांसपोर्ट डायरी',
+    navVehicles: 'गाड़ियां', navBills: 'बिल', navDues: 'उधारी', navFamily: 'परिवार', navDocs: 'कागजात', navReports: 'रिपोर्ट्स',
+    myVehicles: 'मेरी गाड़ियां (गैराज)', addVehicleBtn: '+ गाड़ी जोड़ें',
+    backToGarage: '← सभी गाड़ियां',
+    setupLockTitle: 'पासवर्ड सेट करें (पहली बार)', setupLockSub: 'अपना डेटा सुरक्षित रखने के लिए नया पासवर्ड और रिकवरी मोबाइल नंबर सेट करें।',
+    loginLockTitle: 'ऐप अनलॉक करें', loginLockSub: 'आगे बढ़ने के लिए अपना पासवर्ड डालें।',
+    forgotLockTitle: 'पासवर्ड रीसेट करें', forgotLockSub: 'रजिस्टर्ड मोबाइल नंबर डालकर नया पासवर्ड बनाएं।',
+    newPass: 'नया पासवर्ड (कम से कम 4 अक्षर)', confirmPass: 'पासवर्ड कन्फर्म करें', recMobile: 'रिकवरी मोबाइल नंबर (10 अंक)',
+    passHint: 'पासवर्ड हिंट (याद दिलाने के लिए)', saveAndOpen: 'पासवर्ड सेव करें व खोलें',
+    enterPass: 'पासवर्ड डालें', unlockBtn: '🔓 अनलॉक करें', forgotPass: 'पासवर्ड भूल गए?',
+    savedHintLbl: 'आपका हिंट', enterRecMobile: 'रजिस्टर्ड 10 अंकों का मोबाइल नंबर डालें', setNewPass: 'नया पासवर्ड डालें',
+    resetPassBtn: 'पासवर्ड बदलें', backBtn: 'वापस',
+    subTrips: '📦 भाड़ा / ट्रिप', subFuel: '⛽ डीज़ल / पेट्रोल', subService: '🔧 सर्विसिंग', subDocs: '📄 कागजात',
+    billCreateTab: '➕ नया बिल', billHistoryTab: '📜 बिल इतिहास', billSettingsTab: '💳 QR व बैंक सेटिंग्स',
+    pendingDuesTitle: 'बकाया उधारी लिस्ट', familyMembersTitle: 'परिवार के सदस्य', addMemberBtn: '+ सदस्य जोड़ें',
+    familyExpTitle: 'घरेलू खर्च व फीस', addExpBtn: '+ खर्च जोड़ें',
+    otherDocsTitle: 'अन्य जरूरी कागजात (DL, आधार, पैन)', addDocBtn: '+ कागजात जोड़ें',
+    otherDocsHint: 'ड्राइविंग लाइसेंस, आधार कार्ड, पैन कार्ड आदि की फोटो या PDF ऑफलाइन सुरक्षित रखें।',
+    reportsTitle: 'रिपोर्ट्स व हिसाब-किताब', daily: 'डेली', weekly: 'वीकली', monthly: 'मंथली', yearly: 'इयरली',
+    selectDateLbl: 'तारीख चुनें', filterVehicleLbl: 'गाड़ी चुनें', chartTitle: 'व्यापार: आय बनाम खर्च',
+    exportExcelBtn: '📊 Excel डाउनलोड (.xls)', exportCsvBtn: '📄 CSV डाउनलोड', printPdfBtn: '🖨️ प्रिंट / PDF',
+    backupTitle: 'फुल डेटा बैकअप व रिस्टोर', backupHint: 'फोन बदलने से पहले सारा डेटा (कागजात की फाइलों सहित) सुरक्षित बैकअप फाइल में सेव करें।',
+    downloadBackupBtn: '💾 बैकअप डाउनलोड करें', restoreBackupBtn: '📂 बैकअप रिस्टोर करें',
+    securityTitle: 'सिक्योरिटी व पासवर्ड बदलें', currPass: 'वर्तमान पासवर्ड', updatePassBtn: 'पासवर्ड अपडेट करें',
+    truck: 'मिनी ट्रक', bike: 'बाइक', allVehicles: 'सभी गाड़ियां',
+    todayFare: 'आज का भाड़ा', totalDue: 'कुल बकाया उधारी', monthProfit: 'इस माह शुद्ध मुनाफा', totalVehicles: 'कुल गाड़ियां',
+    noVehicles: 'अभी कोई गाड़ी नहीं जुड़ी है। ऊपर "+ गाड़ी जोड़ें" दबाकर अपना मिनी ट्रक या बाइक जोड़ें।',
+    saveTrip: '💾 सेव करें', saveAndBill: '🧾 सेव करें व बिल बनाएं'
+  },
+  en: {
+    appTitle: 'Prabhat Transport Diary',
+    navVehicles: 'Vehicles', navBills: 'Bills', navDues: 'Dues', navFamily: 'Family', navDocs: 'Docs', navReports: 'Reports',
+    myVehicles: 'My Vehicles (Garage)', addVehicleBtn: '+ Add Vehicle',
+    backToGarage: '← All Vehicles',
+    setupLockTitle: 'Create Password (First Time)', setupLockSub: 'Set a password and recovery mobile number to protect your offline data.',
+    loginLockTitle: 'Unlock App', loginLockSub: 'Enter your password to access your diary.',
+    forgotLockTitle: 'Reset Password', forgotLockSub: 'Verify your registered mobile number to create a new password.',
+    newPass: 'New Password (min 4 chars)', confirmPass: 'Confirm Password', recMobile: 'Recovery Mobile (10 digits)',
+    passHint: 'Password Hint', saveAndOpen: 'Save & Open App',
+    enterPass: 'Enter Password', unlockBtn: '🔓 Unlock', forgotPass: 'Forgot Password?',
+    savedHintLbl: 'Your Hint', enterRecMobile: 'Registered 10-digit Mobile Number', setNewPass: 'Set New Password',
+    resetPassBtn: 'Reset Password', backBtn: 'Back',
+    subTrips: '📦 Trips / Fare', subFuel: '⛽ Fuel & Mileage', subService: '🔧 Servicing', subDocs: '📄 Documents',
+    billCreateTab: '➕ Create Bill', billHistoryTab: '📜 Bill History', billSettingsTab: '💳 QR & Bank Settings',
+    pendingDuesTitle: 'Pending Dues List', familyMembersTitle: 'Family Members', addMemberBtn: '+ Add Member',
+    familyExpTitle: 'Household Expenses & Fees', addExpBtn: '+ Add Expense',
+    otherDocsTitle: 'Other Important Docs (DL, Aadhaar, PAN)', addDocBtn: '+ Add Document',
+    otherDocsHint: 'Store Driving License, Aadhaar, PAN or other files offline with fullscreen preview.',
+    reportsTitle: 'Reports & Analytics', daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly',
+    selectDateLbl: 'Select Date', filterVehicleLbl: 'Vehicle Filter', chartTitle: 'Business: Income vs Expense',
+    exportExcelBtn: '📊 Download Excel (.xls)', exportCsvBtn: '📄 Download CSV', printPdfBtn: '🖨️ Print / PDF',
+    backupTitle: 'Full Backup & Restore', backupHint: 'Export all records including uploaded document files to a JSON backup.',
+    downloadBackupBtn: '💾 Download Backup', restoreBackupBtn: '📂 Restore Backup',
+    securityTitle: 'Security & Change Password', currPass: 'Current Password', updatePassBtn: 'Update Password',
+    truck: 'Mini Truck', bike: 'Bike', allVehicles: 'All Vehicles',
+    todayFare: "Today's Fare", totalDue: 'Total Pending Dues', monthProfit: 'Month Net Profit', totalVehicles: 'Total Vehicles',
+    noVehicles: 'No vehicles added yet. Tap "+ Add Vehicle" above to add your Mini Truck or Bike.',
+    saveTrip: '💾 Save Trip', saveAndBill: '🧾 Save & Generate Bill'
+  }
+};
+function t(k) { return (I18N[state.lang] && I18N[state.lang][k]) || k; }
+function applyTranslations() {
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
+  document.getElementById('langBtn').textContent = state.lang === 'hi' ? 'EN' : 'हिं';
+  document.getElementById('lockLangBtn').textContent = state.lang === 'hi' ? 'EN' : 'हिं';
+}
+
+/* ================= HELPERS ================= */
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function fmtINR(n) { return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN'); }
+function normMobile(m) {
+  const d = String(m || '').replace(/\D/g, '');
+  return d.length > 10 ? d.slice(-10) : d;
+}
+function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function showToast(msg, icon='✅') {
+  const el = document.getElementById('toast');
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastMsg').textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function compressImage(file, maxDim=420, quality=0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+}
+function animateNumber(el, target, prefix='₹') {
+  const end = Math.round(Number(target) || 0);
+  const start = 0; const dur = 450; const t0 = performance.now();
+  function step(now) {
+    const p = Math.min((now - t0) / dur, 1);
+    const val = Math.round(start + (end - start) * (1 - Math.pow(1 - p, 3)));
+    el.textContent = prefix + val.toLocaleString('en-IN');
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.btn');
+  if (!btn) return;
+  const r = document.createElement('span');
+  r.className = 'ripple';
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  r.style.width = r.style.height = size + 'px';
+  r.style.left = (e.clientX - rect.left - size/2) + 'px';
+  r.style.top = (e.clientY - rect.top - size/2) + 'px';
+  btn.appendChild(r);
+  setTimeout(() => r.remove(), 600);
+});
+
+/* ================= THEME & LANG ================= */
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  const ico = state.theme === 'dark' ? '☀️' : '🌙';
+  document.getElementById('themeIcon').textContent = ico;
+  document.getElementById('lockThemeBtn').textContent = ico;
+}
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  const sp = document.getElementById('themeIcon');
+  sp.classList.toggle('rotated');
+  saveState(); applyTheme();
+}
+function toggleLang() {
+  state.lang = state.lang === 'hi' ? 'en' : 'hi';
+  saveState(); applyTranslations();
+  if (!isUnlocked) renderLockScreen();
+  else renderCurrentTab();
+}
+
+/* ================= OWNER PHOTO & PERMANENT HTML ================= */
+function syncOwnerPhotos() {
+  const src = state.ownerPhoto || DEFAULT_OWNER_PHOTO;
+  document.getElementById('headerOwnerImg').src = src;
+  document.getElementById('lockOwnerImg').src = src;
+}
+function openOwnerModal() {
+  const hi = state.lang === 'hi';
+  openModal(hi ? 'ओनर प्रोफाइल व फोटो' : 'Owner Profile & Photo', `
+    <div style="text-align:center;">
+      <img src="${state.ownerPhoto || DEFAULT_OWNER_PHOTO}" style="width:150px;height:150px;border-radius:50%;object-fit:cover;border:4px solid var(--accent);box-shadow:0 8px 24px rgba(0,0,0,0.2);">
+      <h3 style="margin:10px 0 4px;">Owned by Prabhat Vishwakarma</h3>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">${esc(state.paymentSettings.bizName)}</div>
+      <div class="btn-row" style="justify-content:center;margin-bottom:10px;">
+        <label class="btn btn-primary btn-sm" style="margin:0;cursor:pointer;">
+          📷 ${hi ? 'नई फोटो चुनें' : 'Change Photo'}
+          <input type="file" accept="image/*" style="display:none;" onchange="handleOwnerPhotoUpload(event)">
+        </label>
+        <button class="btn btn-outline btn-sm" onclick="resetOwnerPhoto()">🔄 ${hi ? 'डिफ़ॉल्ट फोटो' : 'Default Photo'}</button>
+      </div>
+      <button class="btn btn-success btn-block btn-sm" onclick="downloadPermanentHTML()">
+        💾 ${hi ? 'फोटो व QR के साथ Permanent HTML डाउनलोड करें' : 'Download Permanent HTML with Photo & QR'}
+      </button>
+    </div>
+  `);
+}
+async function handleOwnerPhotoUpload(e) {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    state.ownerPhoto = await compressImage(f, 300, 0.85);
+    saveState(); syncOwnerPhotos(); closeModal();
+    showToast(state.lang === 'hi' ? 'फोटो अपडेट हो गई!' : 'Photo updated!');
+  } catch { showToast('Invalid image', '⚠️'); }
+}
+function resetOwnerPhoto() {
+  state.ownerPhoto = DEFAULT_OWNER_PHOTO;
+  saveState(); syncOwnerPhotos(); closeModal();
+  showToast(state.lang === 'hi' ? 'डिफ़ॉल्ट फोटो सेट की गई' : 'Default photo restored');
+}
+function downloadPermanentHTML() {
+  let docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  const pEsc = (state.ownerPhoto || DEFAULT_OWNER_PHOTO).replace(/\$/g, '$$$$');
+  const qEsc = (state.paymentSettings.upiQr || '').replace(/\$/g, '$$$$');
+  docHtml = docHtml.replace(/const DEFAULT_OWNER_PHOTO = "[^"]*";/, `const DEFAULT_OWNER_PHOTO = "${pEsc}";`);
+  docHtml = docHtml.replace(/const DEFAULT_UPI_QR = "[^"]*";/, `const DEFAULT_UPI_QR = "${qEsc}";`);
+  downloadBlob(new Blob([docHtml], { type: 'text/html;charset=utf-8' }), 'prabhat_transport_diary_permanent.html');
+  showToast(state.lang === 'hi' ? 'Permanent HTML डाउनलोड हो गई!' : 'Permanent HTML downloaded!');
+}
+
+/* ================= PASSWORD LOCK SYSTEM ================= */
+function renderLockScreen() {
+  const ls = document.getElementById('lockScreen');
+  ls.classList.remove('hidden', 'unlocking');
+  document.getElementById('setupPassForm').classList.add('hidden');
+  document.getElementById('loginPassForm').classList.add('hidden');
+  document.getElementById('forgotPassForm').classList.add('hidden');
+  applyTranslations();
+  if (!state.auth) {
+    document.getElementById('lockHeading').textContent = t('setupLockTitle');
+    document.getElementById('lockSub').textContent = t('setupLockSub');
+    document.getElementById('setupPassForm').classList.remove('hidden');
+  } else {
+    document.getElementById('lockHeading').textContent = t('loginLockTitle');
+    document.getElementById('lockSub').textContent = t('loginLockSub');
+    document.getElementById('loginPassForm').classList.remove('hidden');
+    document.getElementById('loginPass').value = '';
+  }
+}
+function handleSetupPassword(e) {
+  e.preventDefault();
+  const p1 = document.getElementById('setupPass').value.trim();
+  const p2 = document.getElementById('setupPass2').value.trim();
+  const mob = normMobile(document.getElementById('setupMobile').value);
+  const hint = document.getElementById('setupHint').value.trim();
+  if (p1 !== p2) return shakeLock(state.lang === 'hi' ? 'दोनों पासवर्ड मेल नहीं खाते!' : 'Passwords do not match!');
+  if (mob.length !== 10) return shakeLock(state.lang === 'hi' ? 'सही 10 अंकों का मोबाइल नंबर डालें!' : 'Enter valid 10-digit mobile!');
+  state.auth = { pass: p1, mobile: mob, hint };
+  saveState(); unlockSuccess();
+  showToast(state.lang === 'hi' ? 'पासवर्ड सेट हो गया!' : 'Password saved!');
+}
+function handleLogin(e) {
+  e.preventDefault();
+  const p = document.getElementById('loginPass').value.trim();
+  if (state.auth && p === state.auth.pass) unlockSuccess();
+  else shakeLock(state.lang === 'hi' ? 'गलत पासवर्ड!' : 'Incorrect password!');
+}
+function showForgotForm() {
+  document.getElementById('loginPassForm').classList.add('hidden');
+  document.getElementById('forgotPassForm').classList.remove('hidden');
+  document.getElementById('lockHeading').textContent = t('forgotLockTitle');
+  document.getElementById('lockSub').textContent = t('forgotLockSub');
+  document.getElementById('forgotHintDisplay').textContent = state.auth ? state.auth.hint : '-';
+}
+function handleForgotReset(e) {
+  e.preventDefault();
+  const mob = normMobile(document.getElementById('forgotMobile').value);
+  const np = document.getElementById('forgotNewPass').value.trim();
+  if (!state.auth || mob !== state.auth.mobile) {
+    return shakeLock(state.lang === 'hi' ? 'मोबाइल नंबर मेल नहीं खाता!' : 'Mobile number does not match!');
+  }
+  state.auth.pass = np; saveState(); unlockSuccess();
+  showToast(state.lang === 'hi' ? 'नया पासवर्ड सेट हो गया!' : 'Password reset successfully!');
+}
+function shakeLock(msg) {
+  const c = document.getElementById('lockCard');
+  c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+  showToast(msg, '❌');
+}
+function unlockSuccess() {
+  isUnlocked = true;
+  const ls = document.getElementById('lockScreen');
+  ls.classList.add('unlocking');
+  setTimeout(() => { ls.classList.add('hidden'); renderCurrentTab(); }, 420);
+}
+function lockAppNow() {
+  isUnlocked = false;
+  renderLockScreen();
+}
+function handleChangePassword(e) {
+  e.preventDefault();
+  const curr = document.getElementById('secCurrPass').value.trim();
+  const np = document.getElementById('secNewPass').value.trim();
+  const mob = normMobile(document.getElementById('secMobile').value);
+  const hint = document.getElementById('secHint').value.trim();
+  if (state.auth && curr !== state.auth.pass) return showToast(state.lang==='hi'?'वर्तमान पासवर्ड गलत है!':'Wrong current password!','❌');
+  if (mob.length !== 10) return showToast(state.lang==='hi'?'सही 10 अंकों का नंबर डालें!':'Valid 10-digit mobile needed!','⚠️');
+  state.auth = { pass: np, mobile: mob, hint };
+  saveState(); e.target.reset();
+  showToast(state.lang==='hi'?'सिक्योरिटी अपडेट हो गई!':'Security updated!');
+}
+
+/* ================= MODAL & NAVIGATION ================= */
+function openModal(title, html) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('appModal').classList.remove('hidden');
+}
+function closeModal() { document.getElementById('appModal').classList.add('hidden'); }
+
+function switchTab(tab, btn) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+  document.getElementById('tab-' + tab).classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  if (tab === 'vehicles') { activeVehicleId = null; }
+  renderCurrentTab();
+}
+function renderCurrentTab() {
+  updateDuesDot();
+  if (activeTab === 'vehicles') renderVehiclesTab();
+  else if (activeTab === 'bills') renderBillsTab();
+  else if (activeTab === 'dues') renderDuesTab();
+  else if (activeTab === 'family') renderFamilyTab();
+  else if (activeTab === 'docs') renderPersonalDocs();
+  else if (activeTab === 'reports') renderReports();
+}
+function updateDuesDot() {
+  const hasDue = state.trips.some(x => Number(x.due) > 0) || state.bills.some(b => !b.tripId && Number(b.due) > 0);
+  document.getElementById('duesDot').classList.toggle('hidden', !hasDue);
+}
+
+/* ================= VEHICLES TAB ================= */
+function getDaysLeft(dateStr) {
+  if (!dateStr) return null;
+  const d = new Date(dateStr + 'T00:00:00');
+  const now = new Date(); now.setHours(0,0,0,0);
+  return Math.ceil((d - now) / 86400000);
+}
+function getVehicleServiceStatus(v) {
+  const svcs = state.services.filter(s => s.vehicleId === v.id).sort((a,b) => b.odo - a.odo);
+  const lastOdo = svcs.length ? Number(svcs[0].odo) : 0;
+  const interval = Number(v.serviceInterval) || (v.type === 'truck' ? 10000 : 3000);
+  const nextDue = svcs.length && svcs[0].nextDueKm ? Number(svcs[0].nextDueKm) : lastOdo + interval;
+  const curr = Number(v.odo) || lastOdo;
+  const used = Math.max(0, curr - lastOdo);
+  const pct = Math.min(100, Math.round((used / Math.max(1, nextDue - lastOdo)) * 100));
+  const rem = nextDue - curr;
+  return { lastOdo, nextDue, curr, pct, rem };
+}
+
+function renderVehiclesTab() {
+  const listView = document.getElementById('vehiclesListView');
+  const detailView = document.getElementById('vehicleDetailView');
+  if (activeVehicleId) {
+    listView.classList.add('hidden');
+    detailView.classList.remove('hidden');
+    renderVehicleDetail();
+    return;
+  }
+  listView.classList.remove('hidden');
+  detailView.classList.add('hidden');
+  const hi = state.lang === 'hi';
+
+  // Expiring Docs & Service Alerts Banner
+  const alerts = [];
+  state.docs.forEach(d => {
+    const dl = getDaysLeft(d.expiry);
+    if (dl !== null && dl <= 15) {
+      const v = state.vehicles.find(x => x.id === d.vehicleId);
+      const prefix = v ? `[${v.number}] ` : '';
+      alerts.push(`${prefix}${d.title || d.docType}: ${dl < 0 ? (hi ? 'समाप्त हो गया!' : 'Expired!') : (dl + (hi ? ' दिन बाकी' : ' days left'))}`);
+    }
+  });
+  state.vehicles.forEach(v => {
+    const st = getVehicleServiceStatus(v);
+    if (st.rem <= 300) alerts.push(`🔧 ${v.number}: ${hi ? 'सर्विसिंग नजदीक/बाकी' : 'Service Due'} (${st.rem <= 0 ? 'OVERDUE' : st.rem + ' km'})`);
+  });
+  document.getElementById('alertsBanner').innerHTML = alerts.length ? `
+    <div class="card pulse" style="background:var(--danger-bg);border-color:var(--danger);padding:10px 12px;">
+      <div style="font-weight:900;color:var(--danger);font-size:13px;margin-bottom:4px;">⚠️ ${hi ? 'जरूरी अलर्ट' : 'Important Alerts'} (${alerts.length})</div>
+      ${alerts.slice(0,4).map(a => `<div style="font-size:12px;font-weight:700;color:var(--danger);">• ${esc(a)}</div>`).join('')}
+    </div>` : '';
+
+  // Quick Home Stats
+  const td = todayStr();
+  const ym = td.slice(0, 7);
+  const todayFare = state.trips.filter(x => x.date === td).reduce((s,x) => s + Number(x.fare||0), 0);
+  const totalDue = state.trips.reduce((s,x) => s + Number(x.due||0), 0) + state.bills.filter(b => !b.tripId).reduce((s,b) => s + Number(b.due||0), 0);
+  const mFare = state.trips.filter(x => x.date.startsWith(ym)).reduce((s,x) => s + Number(x.fare||0), 0);
+  const mFuel = state.fuels.filter(x => x.date.startsWith(ym)).reduce((s,x) => s + Number(x.amount||0), 0);
+  const mSvc = state.services.filter(x => x.date.startsWith(ym)).reduce((s,x) => s + Number(x.cost||0), 0);
+  const mOther = state.trips.filter(x => x.date.startsWith(ym)).reduce((s,x) => s + Number(x.otherExp||0), 0);
+  const mProfit = mFare - (mFuel + mSvc + mOther);
+
+  document.getElementById('homeQuickStats').innerHTML = `
+    <div class="stat-box blue"><div class="stat-label">${t('todayFare')}</div><div class="stat-val" id="stTodayFare">₹0</div></div>
+    <div class="stat-box amber"><div class="stat-label">${t('totalDue')}</div><div class="stat-val" id="stTotalDue">₹0</div></div>
+    <div class="stat-box ${mProfit>=0?'green':'red'}"><div class="stat-label">${t('monthProfit')}</div><div class="stat-val" id="stMonthProf">₹0</div></div>
+    <div class="stat-box green"><div class="stat-label">${t('totalVehicles')}</div><div class="stat-val">${state.vehicles.length}</div></div>
+  `;
+  animateNumber(document.getElementById('stTodayFare'), todayFare);
+  animateNumber(document.getElementById('stTotalDue'), totalDue);
+  animateNumber(document.getElementById('stMonthProf'), mProfit);
+
+  // Vehicle Cards
+  const cont = document.getElementById('vehicleCardsContainer');
+  if (!state.vehicles.length) {
+    cont.innerHTML = `<div style="text-align:center;padding:24px 10px;color:var(--text-muted);font-weight:700;">${t('noVehicles')}</div>`;
+    return;
+  }
+  cont.innerHTML = state.vehicles.map(v => {
+    const st = getVehicleServiceStatus(v);
+    const barColor = st.pct >= 90 ? 'var(--danger)' : st.pct >= 70 ? 'var(--accent)' : 'var(--success)';
+    const icon = v.type === 'truck' ? '🚛' : '🏍️';
+    const typeLbl = v.type === 'truck' ? t('truck') : t('bike');
+    const tripCount = state.trips.filter(x => x.vehicleId === v.id).length;
+    return `
+      <div class="vehicle-card" onclick="openVehicleDetail('${v.id}')">
+        <div class="v-head">
+          <div>
+            <div class="v-num">${icon} ${esc(v.number)}</div>
+            <div class="v-sub">${esc(v.name || typeLbl)} • ${Number(v.odo||0).toLocaleString('en-IN')} km ${v.type==='truck' ? `• ${tripCount} ${hi?'ट्रिप':'Trips'}` : ''}</div>
+          </div>
+          <span class="badge ${v.type==='truck'?'badge-blue':'badge-amber'}">${typeLbl}</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span>🔧 ${hi ? 'अगली सर्विस' : 'Next Service'}: ${st.nextDue.toLocaleString('en-IN')} km</span>
+            <span style="color:${barColor};">${st.rem <= 0 ? (hi?'सर्विस बाकी!':'DUE NOW!') : st.rem.toLocaleString('en-IN') + ' km ' + (hi?'बचे':'left')}</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill ${st.pct>=95?'pulse':''}" style="width:${st.pct}%;background:${barColor};"></div></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openAddVehicleModal() {
+  const hi = state.lang === 'hi';
+  openModal(hi ? 'नई गाड़ी जोड़ें' : 'Add New Vehicle', `
+    <form onsubmit="saveNewVehicle(event)">
+      <div class="form-grid">
+        <div class="form-full">
+          <label>${hi ? 'गाड़ी का प्रकार' : 'Vehicle Type'}</label>
+          <select id="nvType" onchange="document.getElementById('nvInterval').value = this.value==='truck'?10000:3000">
+            <option value="truck">🚛 ${hi ? 'मिनी ट्रक (भाड़ा + डीज़ल + सर्विस + कागजात)' : 'Mini Truck (Trips + Fuel + Service + Docs)'}</option>
+            <option value="bike">🏍️ ${hi ? 'बाइक (पेट्रोल + सर्विस + कागजात)' : 'Bike (Fuel + Service + Docs)'}</option>
+          </select>
+        </div>
+        <div class="form-full">
+          <label>${hi ? 'गाड़ी नंबर (उदा. MP 17 G 1234)' : 'Vehicle Number (e.g. MP 17 G 1234)'}</label>
+          <input type="text" id="nvNum" required placeholder="MP 17 ...">
+        </div>
+        <div>
+          <label>${hi ? 'मॉडल / नाम' : 'Model / Name'}</label>
+          <input type="text" id="nvName" placeholder="Tata Ace / Splendor">
+        </div>
+        <div>
+          <label>${hi ? 'वर्तमान किलोमीटर (ODO)' : 'Current Odometer (km)'}</label>
+          <input type="number" id="nvOdo" required min="0" value="0">
+        </div>
+        <div class="form-full">
+          <label>${hi ? 'सर्विसिंग अंतराल (कि.मी.)' : 'Service Interval (km)'}</label>
+          <input type="number" id="nvInterval" required min="500" value="10000">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:12px;">💾 ${hi ? 'गाड़ी सेव करें' : 'Save Vehicle'}</button>
+    </form>
+  `);
+}
+function saveNewVehicle(e) {
+  e.preventDefault();
+  const v = {
+    id: uid(),
+    type: document.getElementById('nvType').value,
+    number: document.getElementById('nvNum').value.trim().toUpperCase(),
+    name: document.getElementById('nvName').value.trim(),
+    odo: Number(document.getElementById('nvOdo').value) || 0,
+    serviceInterval: Number(document.getElementById('nvInterval').value) || 5000
+  };
+  state.vehicles.unshift(v);
+  saveState(); closeModal(); renderVehiclesTab();
+  showToast(state.lang==='hi'?'गाड़ी जुड़ गई!':'Vehicle added!');
+}
+function deleteVehicle(id) {
+  const hi = state.lang === 'hi';
+  if (!confirm(hi ? 'क्या आप इस गाड़ी को हटाना चाहते हैं? (पुराने बिल सुरक्षित रहेंगे)' : 'Delete this vehicle?')) return;
+  state.vehicles = state.vehicles.filter(v => v.id !== id);
+  state.trips = state.trips.filter(x => x.vehicleId !== id);
+  state.fuels = state.fuels.filter(x => x.vehicleId !== id);
+  state.services = state.services.filter(x => x.vehicleId !== id);
+  state.docs = state.docs.filter(x => x.vehicleId !== id);
+  activeVehicleId = null;
+  saveState(); renderVehiclesTab();
+  showToast(hi ? 'गाड़ी हटाई गई' : 'Vehicle removed', '🗑️');
+}
+
+/* ================= VEHICLE WORKSPACE (TRUCK 4 TABS / BIKE 3 TABS) ================= */
+function openVehicleDetail(id) {
+  activeVehicleId = id;
+  const v = state.vehicles.find(x => x.id === id);
+  activeVehicleSub = v && v.type === 'truck' ? 'trips' : 'fuel';
+  renderVehiclesTab();
+}
+function closeVehicleDetail() { activeVehicleId = null; renderVehiclesTab(); }
+
+function renderVehicleDetail() {
+  const v = state.vehicles.find(x => x.id === activeVehicleId);
+  if (!v) return closeVehicleDetail();
+  const hi = state.lang === 'hi';
+  document.getElementById('vdTitle').textContent = (v.type === 'truck' ? '🚛 ' : '🏍️ ') + v.number;
+  document.getElementById('vdSub').innerHTML = `${esc(v.name || '')} • ${Number(v.odo||0).toLocaleString('en-IN')} km <button class="btn btn-danger btn-sm" style="padding:3px 7px;font-size:11px;margin-left:6px;" onclick="deleteVehicle('${v.id}')">🗑️</button>`;
+
+  const tabs = v.type === 'truck'
+    ? [['trips', t('subTrips')], ['fuel', t('subFuel')], ['service', t('subService')], ['docs', t('subDocs')]]
+    : [['fuel', hi ? '⛽ पेट्रोल / माइलेज' : '⛽ Petrol & Mileage'], ['service', t('subService')], ['docs', t('subDocs')]];
+
+  document.getElementById('vehicleSubTabs').innerHTML = tabs.map(([k, lbl]) =>
+    `<button class="sub-tab ${activeVehicleSub===k?'active':''}" onclick="activeVehicleSub='${k}';renderVehicleDetail()">${lbl}</button>`
+  ).join('');
+
+  const box = document.getElementById('vehicleSubContent');
+  if (activeVehicleSub === 'trips' && v.type === 'truck') renderVehicleTrips(v, box);
+  else if (activeVehicleSub === 'fuel') renderVehicleFuel(v, box);
+  else if (activeVehicleSub === 'service') renderVehicleService(v, box);
+  else renderVehicleDocs(v, box);
+}
+
+/* --- 1. TRUCK TRIPS --- */
+function renderVehicleTrips(v, box) {
+  const hi = state.lang === 'hi';
+  const trips = state.trips.filter(x => x.vehicleId === v.id).sort((a,b) => b.date.localeCompare(a.date));
+  box.innerHTML = `
+    <div class="card">
+      <div class="card-title"><span>📦 ${hi ? 'नया भाड़ा / ट्रिप जोड़ें' : 'Add New Trip / Fare'}</span></div>
+      <form id="tripForm" onsubmit="saveTrip(event, false)">
+        <div class="form-grid">
+          <div><label>${hi?'तारीख':'Date'}</label><input type="date" id="tfDate" required value="${todayStr()}"></div>
+          <div><label>${hi?'पार्टी / ग्राहक नाम':'Party Name'}</label><input type="text" id="tfParty" required placeholder="${hi?'नाम लिखें':'Client name'}"></div>
+          <div><label>${hi?'पार्टी मोबाइल':'Party Phone'}</label><input type="tel" id="tfPhone" placeholder="9876543210"></div>
+          <div><label>${hi?'कहां से निकले (From)':'From Location'}</label><input type="text" id="tfFrom" required placeholder="${hi?'रीवा':'Origin'}"></div>
+          <div><label>${hi?'कहां पहुंचे (To)':'To Location'}</label><input type="text" id="tfTo" required placeholder="${hi?'सतना':'Destination'}"></div>
+          <div><label>${hi?'वापसी स्थान (Return)':'Return Location'}</label><input type="text" id="tfRet" placeholder="${hi?'रीवा / खाली वापसी':'Return place'}"></div>
+          <div><label>${hi?'कुल भाड़ा (₹)':'Total Fare (₹)'}</label><input type="number" id="tfFare" required min="0" oninput="calcTripDue()"></div>
+          <div><label>${hi?'अभी मिला (नकद/ऑनलाइन ₹)':'Paid Now (₹)'}</label><input type="number" id="tfPaid" min="0" value="0" oninput="calcTripDue()"></div>
+          <div><label>${hi?'बकाया उधारी (₹)':'Pending Due (₹)'}</label><input type="number" id="tfDue" readonly value="0" style="background:var(--warn-bg);"></div>
+          <div><label>${hi?'अन्य खर्च (टोल/लेबर/चाय ₹)':'Other Exp (Toll/Labour ₹)'}</label><input type="number" id="tfOther" min="0" value="0"></div>
+          <div class="form-full"><label>${hi?'नोट्स / सामान विवरण':'Notes / Goods Detail'}</label><input type="text" id="tfNotes" placeholder="${hi?'सीमेंट / सरिया / किराना':'Goods details'}"></div>
+        </div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">${t('saveTrip')}</button>
+          <button type="button" class="btn btn-accent" style="flex:1;" onclick="saveTrip(event, true)">${t('saveAndBill')}</button>
+        </div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>📋 ${hi ? 'भाड़ा रिकॉर्ड्स' : 'Trip History'} (${trips.length})</span></div>
+      ${!trips.length ? `<div style="color:var(--text-muted);font-size:13px;">${hi?'अभी कोई ट्रिप दर्ज नहीं है।':'No trips logged yet.'}</div>` :
+        trips.map(tr => `
+          <div class="item-card">
+            <div class="item-top">
+              <div>
+                <div class="item-title">${esc(tr.from)} ➔ ${esc(tr.to)}${tr.ret ? ' ➔ ' + esc(tr.ret) : ''}</div>
+                <div class="item-meta">📅 ${tr.date} • 👤 ${esc(tr.party)} ${tr.phone ? '('+esc(tr.phone)+')' : ''}<br>
+                  ${hi?'भाड़ा':'Fare'}: <b>${fmtINR(tr.fare)}</b> | ${hi?'मिला':'Paid'}: <b style="color:var(--success)">${fmtINR(tr.paid)}</b> | ${hi?'बकाया':'Due'}: <b style="color:${tr.due>0?'var(--danger)':'var(--success)'}">${fmtINR(tr.due)}</b>
+                  ${tr.otherExp ? ` | ${hi?'अन्य खर्च':'Exp'}: ${fmtINR(tr.otherExp)}` : ''}
+                </div>
+              </div>
+              <span class="badge ${tr.due>0?'badge-red':'badge-green'}">${tr.due>0?(hi?'बकाया':'DUE'):(hi?'जमा':'PAID')}</span>
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-accent btn-sm" onclick="generateBillFromTrip('${tr.id}')">🧾 ${hi?'बिल':'Bill'}</button>
+              <button class="btn btn-success btn-sm" onclick="shareTripWhatsApp('${tr.id}')">💬 WhatsApp</button>
+              <button class="btn btn-outline btn-sm" onclick="deleteTrip('${tr.id}')">🗑️</button>
+            </div>
+          </div>
+        `).join('')}
+    </div>
+  `;
+}
+function calcTripDue() {
+  const f = Number(document.getElementById('tfFare').value) || 0;
+  const p = Number(document.getElementById('tfPaid').value) || 0;
+  document.getElementById('tfDue').value = Math.max(0, f - p);
+}
+function saveTrip(e, openBillAfter) {
+  e.preventDefault();
+  const form = document.getElementById('tripForm');
+  if (!form.reportValidity()) return;
+  const fare = Number(document.getElementById('tfFare').value) || 0;
+  const paid = Number(document.getElementById('tfPaid').value) || 0;
+  const tr = {
+    id: uid(), vehicleId: activeVehicleId,
+    date: document.getElementById('tfDate').value,
+    party: document.getElementById('tfParty').value.trim(),
+    phone: document.getElementById('tfPhone').value.trim(),
+    from: document.getElementById('tfFrom').value.trim(),
+    to: document.getElementById('tfTo').value.trim(),
+    ret: document.getElementById('tfRet').value.trim(),
+    fare, paid, due: Math.max(0, fare - paid),
+    otherExp: Number(document.getElementById('tfOther').value) || 0,
+    notes: document.getElementById('tfNotes').value.trim()
+  };
+  state.trips.unshift(tr);
+  saveState(); updateDuesDot();
+  showToast(state.lang==='hi'?'भाड़ा सेव हो गया!':'Trip saved!');
+  if (openBillAfter) generateBillFromTrip(tr.id);
+  else renderVehicleDetail();
+}
+function deleteTrip(id) {
+  if (!confirm(state.lang==='hi'?'यह ट्रिप हटाएं?':'Delete this trip?')) return;
+  state.trips = state.trips.filter(x => x.id !== id);
+  saveState(); renderVehicleDetail(); updateDuesDot();
+}
+function shareTripWhatsApp(id) {
+  const tr = state.trips.find(x => x.id === id); if (!tr) return;
+  const v = state.vehicles.find(x => x.id === tr.vehicleId);
+  const msg = `*${state.paymentSettings.bizName}*\n📅 तारीख: ${tr.date}\n🚛 गाड़ी: ${v ? v.number : ''}\n📍 रूट: ${tr.from} ➔ ${tr.to}${tr.ret ? ' ➔ '+tr.ret : ''}\n💰 कुल भाड़ा: ₹${tr.fare}\n✅ जमा: ₹${tr.paid}\n⏳ बकाया: ₹${tr.due}\n${state.paymentSettings.upiId ? '💳 UPI: ' + state.paymentSettings.upiId : ''}`;
+  const ph = normMobile(tr.phone);
+  window.open(`https://wa.me/${ph ? '91'+ph : ''}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+/* --- 2. FUEL & MILEAGE (AUTO-CALCULATED, EDGE-CASE SAFE) --- */
+function computeFuelWithMileage(vehicleId) {
+  const list = state.fuels.filter(f => f.vehicleId === vehicleId).sort((a,b) => (a.odo - b.odo) || a.date.localeCompare(b.date));
+  return list.map((item, idx) => {
+    let dist = null, mileage = null;
+    if (idx > 0) {
+      const diff = Number(item.odo) - Number(list[idx - 1].odo);
+      const lit = Number(item.litres);
+      if (diff > 0) {
+        dist = diff;
+        if (lit > 0) mileage = (diff / lit).toFixed(2);
+      }
+    }
+    return Object.assign({}, item, { dist, mileage });
+  }).reverse();
+}
+function renderVehicleFuel(v, box) {
+  const hi = state.lang === 'hi';
+  const rows = computeFuelWithMileage(v.id);
+  const validM = rows.filter(r => r.mileage !== null).map(r => Number(r.mileage));
+  const avgM = validM.length ? (validM.reduce((a,b)=>a+b,0)/validM.length).toFixed(2) : '--';
+  const fuelWord = v.type === 'truck' ? (hi ? 'डीज़ल' : 'Diesel') : (hi ? 'पेट्रोल' : 'Petrol');
+
+  box.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-box green"><div class="stat-label">${hi?'औसत माइलेज':'Avg Mileage'}</div><div class="stat-val">${avgM} km/L</div></div>
+      <div class="stat-box blue"><div class="stat-label">${hi?'कुल ' + fuelWord + ' खर्च':'Total Fuel Spend'}</div><div class="stat-val">${fmtINR(rows.reduce((s,r)=>s+Number(r.amount||0),0))}</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>⛽ ${hi ? fuelWord + ' एंट्री जोड़ें' : 'Add ' + fuelWord + ' Entry'}</span></div>
+      <form onsubmit="saveFuel(event)">
+        <div class="form-grid">
+          <div><label>${hi?'तारीख':'Date'}</label><input type="date" id="flDate" required value="${todayStr()}"></div>
+          <div><label>${hi?'वर्तमान किलोमीटर (ODO)':'Odometer Reading (km)'}</label><input type="number" id="flOdo" required min="0" value="${v.odo||0}"></div>
+          <div><label>${hi?'लीटर (Litres)':'Litres'}</label><input type="number" id="flLit" required min="0.1" step="0.01" placeholder="10"></div>
+          <div><label>${hi?'कुल रुपये (₹)':'Total Amount (₹)'}</label><input type="number" id="flAmt" required min="1" placeholder="950"></div>
+          <div class="form-full"><label>${hi?'पंप / नोट':'Pump / Note'}</label><input type="text" id="flNote" placeholder="IndianOil / HP"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:10px;">💾 ${hi?'सेव करें व माइलेज निकालें':'Save & Calculate Mileage'}</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>📊 ${hi?'माइलेज और ईंधन इतिहास':'Fuel & Mileage Log'} (${rows.length})</span></div>
+      ${!rows.length ? `<div style="color:var(--text-muted);font-size:13px;">${hi?'पहली एंट्री डालें; दूसरी एंट्री से ऑटोमेटिक माइलेज दिखेगा।':'Add first entry; mileage calculates automatically from 2nd entry.'}</div>` :
+        rows.map(r => `
+          <div class="item-card">
+            <div class="item-top">
+              <div>
+                <div class="item-title">📅 ${r.date} • 🛣️ ${Number(r.odo).toLocaleString('en-IN')} km</div>
+                <div class="item-meta">⛽ ${r.litres} L • 💵 <b>${fmtINR(r.amount)}</b> ${r.dist !== null ? `• ${hi?'रनिंग':'Ran'}: <b>${r.dist} km</b>` : ''}</div>
+              </div>
+              <span class="badge ${r.mileage ? 'badge-green' : 'badge-blue'}">${r.mileage ? r.mileage + ' km/L' : (hi?'बेस रीडिंग':'Baseline')}</span>
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-outline btn-sm" onclick="deleteFuel('${r.id}')">🗑️</button>
+            </div>
+          </div>
+        `).join('')}
+    </div>
+  `;
+}
+function saveFuel(e) {
+  e.preventDefault();
+  const odo = Number(document.getElementById('flOdo').value) || 0;
+  const lit = Number(document.getElementById('flLit').value) || 0;
+  const amt = Number(document.getElementById('flAmt').value) || 0;
+  if (lit <= 0) return showToast('Litres must be > 0', '⚠️');
+  state.fuels.push({
+    id: uid(), vehicleId: activeVehicleId,
+    date: document.getElementById('flDate').value,
+    odo, litres: lit, amount: amt, note: document.getElementById('flNote').value.trim()
+  });
+  const v = state.vehicles.find(x => x.id === activeVehicleId);
+  if (v && odo > Number(v.odo || 0)) v.odo = odo;
+  saveState(); renderVehicleDetail();
+  showToast(state.lang==='hi'?'ईंधन एंट्री सेव हो गई!':'Fuel entry saved!');
+}
+function deleteFuel(id) {
+  if (!confirm(state.lang==='hi'?'हटाएं?':'Delete?')) return;
+  state.fuels = state.fuels.filter(x => x.id !== id);
+  saveState(); renderVehicleDetail();
+}
+
+/* --- 3. SERVICING --- */
+function renderVehicleService(v, box) {
+  const hi = state.lang === 'hi';
+  const st = getVehicleServiceStatus(v);
+  const barColor = st.pct >= 90 ? 'var(--danger)' : st.pct >= 70 ? 'var(--accent)' : 'var(--success)';
+  const svcs = state.services.filter(s => s.vehicleId === v.id).sort((a,b) => b.date.localeCompare(a.date));
+  const defNext = Number(v.odo || 0) + (Number(v.serviceInterval) || (v.type === 'truck' ? 10000 : 3000));
+
+  box.innerHTML = `
+    <div class="card">
+      <div class="progress-meta">
+        <span>🔧 ${hi?'अगली सर्विस का स्टेटस':'Next Service Tracker'}: <b>${st.nextDue.toLocaleString('en-IN')} km</b></span>
+        <span style="color:${barColor};font-weight:900;">${st.pct}%</span>
+      </div>
+      <div class="progress-bar" style="height:12px;"><div class="progress-fill ${st.pct>=95?'pulse':''}" style="width:${st.pct}%;background:${barColor};"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🔧 ${hi?'नई सर्विसिंग एंट्री':'Add Servicing Record'}</span></div>
+      <form onsubmit="saveService(event)">
+        <div class="form-grid">
+          <div><label>${hi?'तारीख':'Date'}</label><input type="date" id="svDate" required value="${todayStr()}"></div>
+          <div><label>${hi?'सर्विस के समय किलोमीटर':'Odometer (km)'}</label><input type="number" id="svOdo" required min="0" value="${v.odo||0}"></div>
+          <div class="form-full"><label>${hi?'क्या काम कराया गया (ऑयल/फिल्टर/टायर)':'Work Done (Oil/Filter/Tyres)'}</label><input type="text" id="svWork" required placeholder="${hi?'इंजन ऑयल, ऑयल फिल्टर, ग्रीसिंग':'Engine Oil, Filter, Greasing'}"></div>
+          <div><label>${hi?'मिस्त्री / वर्कशॉप नाम':'Mechanic / Workshop'}</label><input type="text" id="svMech" placeholder="${hi?'नाम':'Name'}"></div>
+          <div><label>${hi?'कुल खर्च (₹)':'Total Cost (₹)'}</label><input type="number" id="svCost" required min="0"></div>
+          <div class="form-full"><label>${hi?'अगली सर्विस किलोमीटर (रिमाइंडर)':'Next Service Due (km)'}</label><input type="number" id="svNext" required value="${defNext}"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:10px;">💾 ${hi?'सर्विस सेव करें':'Save Service'}</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🛠️ ${hi?'सर्विसिंग इतिहास':'Service History'} (${svcs.length})</span></div>
+      ${!svcs.length ? `<div style="color:var(--text-muted);font-size:13px;">${hi?'अभी कोई सर्विसिंग रिकॉर्ड नहीं है।':'No service records yet.'}</div>` :
+        svcs.map(s => `
+          <div class="item-card">
+            <div class="item-top">
+              <div>
+                <div class="item-title">🔧 ${esc(s.work)}</div>
+                <div class="item-meta">📅 ${s.date} • 🛣️ ${Number(s.odo).toLocaleString('en-IN')} km • 👨‍🔧 ${esc(s.mechanic||'-')}<br>⏭️ ${hi?'अगली सर्विस':'Next'}: ${Number(s.nextDueKm).toLocaleString('en-IN')} km</div>
+              </div>
+              <span class="badge badge-amber">${fmtINR(s.cost)}</span>
+            </div>
+            <div class="item-actions"><button class="btn btn-outline btn-sm" onclick="deleteService('${s.id}')">🗑️</button></div>
+          </div>
+        `).join('')}
+    </div>
+  `;
+}
+function saveService(e) {
+  e.preventDefault();
+  const odo = Number(document.getElementById('svOdo').value) || 0;
+  state.services.unshift({
+    id: uid(), vehicleId: activeVehicleId,
+    date: document.getElementById('svDate').value,
+    odo, work: document.getElementById('svWork').value.trim(),
+    mechanic: document.getElementById('svMech').value.trim(),
+    cost: Number(document.getElementById('svCost').value) || 0,
+    nextDueKm: Number(document.getElementById('svNext').value) || (odo + 5000)
+  });
+  const v = state.vehicles.find(x => x.id === activeVehicleId);
+  if (v && odo > Number(v.odo || 0)) v.odo = odo;
+  saveState(); renderVehicleDetail();
+  showToast(state.lang==='hi'?'सर्विसिंग सेव हो गई!':'Service record saved!');
+}
+function deleteService(id) {
+  if (!confirm(state.lang==='hi'?'हटाएं?':'Delete?')) return;
+  state.services = state.services.filter(x => x.id !== id);
+  saveState(); renderVehicleDetail();
+}
+
+/* --- 4. DOCUMENTS (VEHICLE & PERSONAL WITH INDEXEDDB FILE STORAGE) --- */
+function renderVehicleDocs(v, box) {
+  const hi = state.lang === 'hi';
+  const docs = state.docs.filter(d => d.scope === 'vehicle' && d.vehicleId === v.id);
+  box.innerHTML = `
+    <div class="card">
+      <div class="card-title">
+        <span>📄 ${hi?'गाड़ी के कागजात (RC, बीमा, PUC)':'Vehicle Documents'}</span>
+        <button class="btn btn-primary btn-sm" onclick="openAddDocModal('vehicle','${v.id}')">${t('addDocBtn')}</button>
+      </div>
+      ${renderDocsHtmlList(docs)}
+    </div>
+  `;
+}
+function renderPersonalDocs() {
+  const docs = state.docs.filter(d => d.scope === 'personal');
+  document.getElementById('personalDocsList').innerHTML = renderDocsHtmlList(docs);
+}
+function renderDocsHtmlList(docs) {
+  const hi = state.lang === 'hi';
+  if (!docs.length) return `<div style="color:var(--text-muted);font-size:13px;">${hi?'अभी कोई कागजात अपलोड नहीं है।':'No documents uploaded yet.'}</div>`;
+  return docs.map(d => {
+    const dl = getDaysLeft(d.expiry);
+    let bCls = 'badge-green', bTxt = hi ? 'सुरक्षित' : 'Valid';
+    if (dl !== null && dl < 0) { bCls = 'badge-red pulse'; bTxt = hi ? 'एक्सपायर!' : 'EXPIRED'; }
+    else if (dl !== null && dl <= 15) { bCls = 'badge-red pulse'; bTxt = `${dl} ${hi?'दिन बाकी':'days left'}`; }
+    else if (dl !== null) { bTxt = `${d.expiry}`; }
+    else { bCls = 'badge-blue'; bTxt = hi ? 'स्थायी' : 'Saved'; }
+    return `
+      <div class="item-card">
+        <div class="item-top">
+          <div>
+            <div class="item-title">📄 ${esc(d.title || d.docType)}</div>
+            <div class="item-meta">${esc(d.docType)} ${d.expiry ? '• ' + (hi?'वैधता: ':'Expiry: ') + d.expiry : ''} ${d.fileName ? '<br>📎 ' + esc(d.fileName) : ''}</div>
+          </div>
+          <span class="badge ${bCls}">${bTxt}</span>
+        </div>
+        <div class="item-actions">
+          ${d.fileId ? `<button class="btn btn-primary btn-sm" onclick="viewDocFile('${d.fileId}')">👁️ ${hi?'देखें':'View'}</button>
+            <button class="btn btn-success btn-sm" onclick="downloadDocFile('${d.fileId}')">⬇️ ${hi?'डाउनलोड':'Download'}</button>` : ''}
+          <button class="btn btn-outline btn-sm" onclick="deleteDoc('${d.id}')">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+function openAddDocModal(scope, vehicleId='') {
+  const hi = state.lang === 'hi';
+  const opts = scope === 'vehicle'
+    ? ['RC (Registration Certificate)', 'Insurance (बीमा)', 'PUC (प्रदूषण)', 'Fitness Certificate', 'Permit (परमिट)', 'Road Tax', 'Other']
+    : ['Driving License (DL)', 'Aadhaar Card', 'PAN Card', 'Bank Passbook', 'Other Important Doc'];
+  openModal(hi ? 'कागजात अपलोड करें' : 'Upload Document', `
+    <form onsubmit="saveDoc(event, '${scope}', '${vehicleId}')">
+      <div class="form-grid">
+        <div class="form-full">
+          <label>${hi?'कागजात का प्रकार':'Document Type'}</label>
+          <select id="dcType">${opts.map(o => `<option value="${o}">${o}</option>`).join('')}</select>
+        </div>
+        <div class="form-full">
+          <label>${hi?'शीर्षक / नंबर (वैकल्पिक)':'Title / Number (Optional)'}</label>
+          <input type="text" id="dcTitle" placeholder="e.g. DL No / Policy No">
+        </div>
+        <div class="form-full">
+          <label>${hi?'एक्सपायरी तारीख (15 दिन पहले अलर्ट मिलेगा)':'Expiry Date (15-day alert)'}</label>
+          <input type="date" id="dcExp">
+        </div>
+        <div class="form-full">
+          <label>${hi?'फोटो या PDF फाइल चुनें (ऑफलाइन सेव होगी)':'Upload Photo or PDF (Stored Offline)'}</label>
+          <input type="file" id="dcFile" accept="image/*,.pdf">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:12px;">💾 ${hi?'कागजात सेव करें':'Save Document'}</button>
+    </form>
+  `);
+}
+async function saveDoc(e, scope, vehicleId) {
+  e.preventDefault();
+  const docType = document.getElementById('dcType').value;
+  const title = document.getElementById('dcTitle').value.trim() || docType;
+  const expiry = document.getElementById('dcExp').value;
+  const file = document.getElementById('dcFile').files[0];
+  let fileId = '', fileName = '', fileType = '';
+  if (file) {
+    fileId = 'f_' + uid();
+    fileName = file.name;
+    fileType = file.type;
+    let dataUrl = '';
+    if (file.type.startsWith('image/')) {
+      dataUrl = await compressImage(file, 1280, 0.82);
+    } else {
+      dataUrl = await new Promise((res, rej) => {
+        const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file);
+      });
+    }
+    try { await saveFileIDB(fileId, fileName, fileType, dataUrl); } catch { showToast('File storage error', '⚠️'); }
+  }
+  state.docs.unshift({ id: uid(), scope, vehicleId, docType, title, expiry, fileId, fileName, fileType });
+  saveState(); closeModal(); renderCurrentTab();
+  showToast(state.lang==='hi'?'कागजात सुरक्षित सेव हो गया!':'Document saved offline!');
+}
+async function viewDocFile(fileId) {
+  const f = await getFileIDB(fileId);
+  if (!f) return showToast('File not found', '⚠️');
+  if (f.type && f.type.includes('pdf')) {
+    openModal(f.name, `<iframe src="${f.dataUrl}" style="width:100%;height:70vh;border:none;border-radius:10px;"></iframe>`);
+  } else {
+    openModal(f.name, `<img src="${f.dataUrl}" style="width:100%;border-radius:10px;display:block;">`);
+  }
+}
+async function downloadDocFile(fileId) {
+  const f = await getFileIDB(fileId);
+  if (!f) return showToast('File not found', '⚠️');
+  const a = document.createElement('a'); a.href = f.dataUrl; a.download = f.name || 'document'; a.click();
+}
+async function deleteDoc(id) {
+  if (!confirm(state.lang==='hi'?'यह कागजात हटाएं?':'Delete document?')) return;
+  const d = state.docs.find(x => x.id === id);
+  if (d && d.fileId) await deleteFileIDB(d.fileId);
+  state.docs = state.docs.filter(x => x.id !== id);
+  saveState(); renderCurrentTab();
+}
+
+/* ================= BILLS & INVOICE GENERATOR TAB ================= */
+function switchBillSub(sub, btn) {
+  activeBillSub = sub;
+  document.querySelectorAll('#tab-bills .sub-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderBillsTab();
+}
+function renderBillsTab() {
+  const box = document.getElementById('billSubContent');
+  if (activeBillSub === 'create') renderBillCreateForm(box);
+  else if (activeBillSub === 'history') renderBillHistory(box);
+  else renderBillSettings(box);
+}
+function nextBillNo() {
+  const yr = new Date().getFullYear();
+  return `PV-${yr}-${String(state.billSeq || 1).padStart(3, '0')}`;
+}
+function renderBillCreateForm(box) {
+  const hi = state.lang === 'hi';
+  const trucks = state.vehicles.filter(v => v.type === 'truck');
+  box.innerHTML = `
+    <div class="card">
+      <div class="card-title"><span>🧾 ${hi?'नया आइडियल बिल बनाएं':'Create Ideal Bill / Invoice'}</span></div>
+      ${state.trips.length ? `
+        <div style="margin-bottom:12px;">
+          <label>${hi?'मौजूदा ट्रिप से ऑटो-फिल करें (वैकल्पिक)':'Auto-fill from Existing Trip (Optional)'}</label>
+          <select onchange="autofillBillFromTrip(this.value)">
+            <option value="">-- ${hi?'मैनुअल बिल भरें या ट्रिप चुनें':'Manual or Pick a Trip'} --</option>
+            ${state.trips.slice(0,30).map(tr => `<option value="${tr.id}">${tr.date} | ${esc(tr.party)} | ${esc(tr.from)}➔${esc(tr.to)} (₹${tr.fare})</option>`).join('')}
+          </select>
+        </div>` : ''}
+      <form onsubmit="saveCustomBill(event)">
+        <input type="hidden" id="bfTripId" value="">
+        <div class="form-grid">
+          <div><label>${hi?'बिल नंबर':'Bill No'}</label><input type="text" id="bfNo" required value="${nextBillNo()}"></div>
+          <div><label>${hi?'तारीख':'Date'}</label><input type="date" id="bfDate" required value="${todayStr()}"></div>
+          <div><label>${hi?'गाड़ी नंबर':'Vehicle No'}</label><input type="text" id="bfVeh" value="${trucks[0] ? esc(trucks[0].number) : ''}" placeholder="MP 17 ..."></div>
+          <div><label>${hi?'पार्टी / ग्राहक नाम':'Party Name'}</label><input type="text" id="bfParty" required></div>
+          <div><label>${hi?'पार्टी मोबाइल':'Party Phone'}</label><input type="tel" id="bfPhone"></div>
+          <div><label>${hi?'रूट (कहां से कहां)':'Route'}</label><input type="text" id="bfRoute" required placeholder="${hi?'रीवा ➔ सतना':'From ➔ To'}"></div>
+          <div><label>${hi?'भाड़ा (₹)':'Freight / Fare (₹)'}</label><input type="number" id="bfFare" required min="0" oninput="calcBillTotals()"></div>
+          <div><label>${hi?'अतिरिक्त चार्ज (टोल/लेबर ₹)':'Extra Charges (₹)'}</label><input type="number" id="bfExtra" min="0" value="0" oninput="calcBillTotals()"></div>
+          <div><label>${hi?'जमा प्राप्त (₹)':'Paid Amount (₹)'}</label><input type="number" id="bfPaid" min="0" value="0" oninput="calcBillTotals()"></div>
+          <div><label>${hi?'शेष बकाया (₹)':'Balance Due (₹)'}</label><input type="number" id="bfDue" readonly value="0" style="background:var(--warn-bg);"></div>
+          <div class="form-full"><label>${hi?'विवरण / सामान':'Description / Notes'}</label><input type="text" id="bfNotes"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:12px;">🧾 ${hi?'बिल जनरेट करें व प्रीव्यू देखें':'Generate & Preview Bill'}</button>
+      </form>
+    </div>
+  `;
+}
+function autofillBillFromTrip(tripId) {
+  if (!tripId) return;
+  const tr = state.trips.find(x => x.id === tripId); if (!tr) return;
+  const v = state.vehicles.find(x => x.id === tr.vehicleId);
+  document.getElementById('bfTripId').value = tr.id;
+  document.getElementById('bfDate').value = tr.date;
+  document.getElementById('bfVeh').value = v ? v.number : '';
+  document.getElementById('bfParty').value = tr.party;
+  document.getElementById('bfPhone').value = tr.phone || '';
+  document.getElementById('bfRoute').value = `${tr.from} ➔ ${tr.to}${tr.ret ? ' ➔ '+tr.ret : ''}`;
+  document.getElementById('bfFare').value = tr.fare;
+  document.getElementById('bfExtra').value = 0;
+  document.getElementById('bfPaid').value = tr.paid;
+  document.getElementById('bfNotes').value = tr.notes || '';
+  calcBillTotals();
+}
+function calcBillTotals() {
+  const f = Number(document.getElementById('bfFare').value) || 0;
+  const ex = Number(document.getElementById('bfExtra').value) || 0;
+  const p = Number(document.getElementById('bfPaid').value) || 0;
+  document.getElementById('bfDue').value = Math.max(0, (f + ex) - p);
+}
+function saveCustomBill(e) {
+  e.preventDefault();
+  const fare = Number(document.getElementById('bfFare').value) || 0;
+  const extra = Number(document.getElementById('bfExtra').value) || 0;
+  const total = fare + extra;
+  const paid = Number(document.getElementById('bfPaid').value) || 0;
+  const bill = {
+    id: uid(),
+    billNo: document.getElementById('bfNo').value.trim(),
+    tripId: document.getElementById('bfTripId').value || '',
+    date: document.getElementById('bfDate').value,
+    vehicleNo: document.getElementById('bfVeh').value.trim(),
+    party: document.getElementById('bfParty').value.trim(),
+    phone: document.getElementById('bfPhone').value.trim(),
+    route: document.getElementById('bfRoute').value.trim(),
+    fare, extra, total, paid, due: Math.max(0, total - paid),
+    notes: document.getElementById('bfNotes').value.trim()
+  };
+  state.bills.unshift(bill);
+  state.billSeq = (state.billSeq || 1) + 1;
+  saveState(); updateDuesDot();
+  previewBill(bill.id);
+}
+function generateBillFromTrip(tripId) {
+  const existing = state.bills.find(b => b.tripId === tripId);
+  if (existing) return previewBill(existing.id);
+  const tr = state.trips.find(x => x.id === tripId); if (!tr) return;
+  const v = state.vehicles.find(x => x.id === tr.vehicleId);
+  const bill = {
+    id: uid(), billNo: nextBillNo(), tripId: tr.id,
+    date: tr.date, vehicleNo: v ? v.number : '',
+    party: tr.party, phone: tr.phone || '',
+    route: `${tr.from} ➔ ${tr.to}${tr.ret ? ' ➔ '+tr.ret : ''}`,
+    fare: Number(tr.fare), extra: 0, total: Number(tr.fare),
+    paid: Number(tr.paid), due: Number(tr.due), notes: tr.notes || ''
+  };
+  state.bills.unshift(bill);
+  state.billSeq = (state.billSeq || 1) + 1;
+  saveState(); previewBill(bill.id);
+}
+
+function renderBillHistory(box) {
+  const hi = state.lang === 'hi';
+  const q = (window._billSearch || '').toLowerCase();
+  const list = state.bills.filter(b => !q || b.party.toLowerCase().includes(q) || b.billNo.toLowerCase().includes(q) || b.route.toLowerCase().includes(q));
+  box.innerHTML = `
+    <div class="card">
+      <input type="text" placeholder="🔍 ${hi?'बिल नंबर या पार्टी नाम से खोजें...':'Search bill no or party...'}" value="${esc(window._billSearch||'')}" oninput="window._billSearch=this.value;renderBillsTab()" style="margin-bottom:10px;">
+      ${!list.length ? `<div style="color:var(--text-muted);font-size:13px;">${hi?'अभी कोई बिल नहीं बना है।':'No bills generated yet.'}</div>` :
+        list.map(b => {
+          const st = b.due <= 0 ? ['badge-green', 'PAID'] : b.paid > 0 ? ['badge-amber', 'PARTIAL'] : ['badge-red', 'UNPAID'];
+          return `
+            <div class="item-card">
+              <div class="item-top">
+                <div>
+                  <div class="item-title">🧾 ${esc(b.billNo)} • ${esc(b.party)}</div>
+                  <div class="item-meta">📅 ${b.date} • 🚛 ${esc(b.vehicleNo||'-')} • ${esc(b.route)}<br>
+                    ${hi?'कुल':'Total'}: <b>${fmtINR(b.total)}</b> | ${hi?'जमा':'Paid'}: <b>${fmtINR(b.paid)}</b> | ${hi?'बकाया':'Due'}: <b style="color:${b.due>0?'var(--danger)':'var(--success)'}">${fmtINR(b.due)}</b>
+                  </div>
+                </div>
+                <span class="badge ${st[0]}">${st[1]}</span>
+              </div>
+              <div class="item-actions">
+                <button class="btn btn-primary btn-sm" onclick="previewBill('${b.id}')">👁️ ${hi?'बिल देखें':'View Bill'}</button>
+                ${b.due > 0 ? `<button class="btn btn-success btn-sm" onclick="markBillPaid('${b.id}')">✅ ${hi?'जमा करें':'Mark Paid'}</button>` : ''}
+                <button class="btn btn-outline btn-sm" onclick="deleteBill('${b.id}')">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+    </div>
+  `;
+}
+function markBillPaid(billId) {
+  const b = state.bills.find(x => x.id === billId); if (!b) return;
+  b.paid = b.total; b.due = 0;
+  // Auto-sync linked trip!
+  if (b.tripId) {
+    const tr = state.trips.find(t => t.id === b.tripId);
+    if (tr) { tr.paid = tr.fare; tr.due = 0; }
+  }
+  saveState(); updateDuesDot(); renderCurrentTab();
+  showToast(state.lang==='hi'?'बिल व उधारी दोनों PAID अपडेट हो गए!':'Bill & Due synced to PAID!');
+}
+function deleteBill(id) {
+  if (!confirm(state.lang==='hi'?'यह बिल हटाएं?':'Delete this bill?')) return;
+  state.bills = state.bills.filter(x => x.id !== id);
+  saveState(); updateDuesDot(); renderBillsTab();
+}
+
+function renderBillSettings(box) {
+  const hi = state.lang === 'hi';
+  const ps = state.paymentSettings;
+  box.innerHTML = `
+    <div class="card">
+      <div class="card-title"><span>💳 ${hi?'UPI QR कोड व बैंक डिटेल्स (एक बार सेव करें)':'UPI QR & Bank Details (One-Time Setup)'}</span></div>
+      <form onsubmit="savePaymentSettings(event)">
+        <div class="form-grid">
+          <div class="form-full"><label>${hi?'ट्रांसपोर्ट / फर्म का नाम':'Transport / Business Name'}</label><input type="text" id="psBiz" required value="${esc(ps.bizName)}"></div>
+          <div><label>${hi?'आपका मोबाइल नंबर':'Your Phone'}</label><input type="tel" id="psPhone" value="${esc(ps.phone)}"></div>
+          <div><label>${hi?'पता / शहर':'Address / City'}</label><input type="text" id="psAddr" value="${esc(ps.address)}"></div>
+          <div class="form-full"><label>UPI ID (e.g. prabhat@ybl)</label><input type="text" id="psUpi" value="${esc(ps.upiId)}"></div>
+          <div><label>${hi?'बैंक का नाम':'Bank Name'}</label><input type="text" id="psBank" value="${esc(ps.bankName)}"></div>
+          <div><label>${hi?'खाताधारक का नाम':'Account Holder'}</label><input type="text" id="psHolder" value="${esc(ps.accHolder)}"></div>
+          <div><label>${hi?'अकाउंट नंबर':'Account Number'}</label><input type="text" id="psAcc" value="${esc(ps.accNo)}"></div>
+          <div><label>IFSC Code</label><input type="text" id="psIfsc" value="${esc(ps.ifsc)}"></div>
+          <div class="form-full">
+            <label>📷 ${hi?'UPI QR कोड फोटो अपलोड करें (हर बिल में ऑटोमेटिक दिखेगा)':'Upload UPI QR Code (Auto-shown on every bill)'}</label>
+            <input type="file" accept="image/*" onchange="handleQrUpload(event)">
+            ${ps.upiQr ? `<div style="margin-top:10px;display:flex;align-items:center;gap:12px;">
+              <img src="${ps.upiQr}" class="inv-qr" alt="UPI QR">
+              <button type="button" class="btn btn-danger btn-sm" onclick="state.paymentSettings.upiQr='';saveState();renderBillsTab()">🗑️ ${hi?'QR हटाएं':'Remove QR'}</button>
+            </div>` : ''}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:12px;">💾 ${hi?'पेमेंट सेटिंग्स सेव करें':'Save Payment Settings'}</button>
+      </form>
+    </div>
+  `;
+}
+async function handleQrUpload(e) {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    state.paymentSettings.upiQr = await compressImage(f, 450, 0.9);
+    saveState(); renderBillsTab();
+    showToast(state.lang==='hi'?'UPI QR सेव हो गया!':'UPI QR saved!');
+  } catch { showToast('Invalid QR image', '⚠️'); }
+}
+function savePaymentSettings(e) {
+  e.preventDefault();
+  Object.assign(state.paymentSettings, {
+    bizName: document.getElementById('psBiz').value.trim(),
+    phone: document.getElementById('psPhone').value.trim(),
+    address: document.getElementById('psAddr').value.trim(),
+    upiId: document.getElementById('psUpi').value.trim(),
+    bankName: document.getElementById('psBank').value.trim(),
+    accHolder: document.getElementById('psHolder').value.trim(),
+    accNo: document.getElementById('psAcc').value.trim(),
+    ifsc: document.getElementById('psIfsc').value.trim().toUpperCase()
+  });
+  saveState();
+  showToast(state.lang==='hi'?'पेमेंट व बैंक डिटेल्स सेव हो गईं!':'Payment details saved!');
+}
+
+function previewBill(billId) {
+  const b = state.bills.find(x => x.id === billId); if (!b) return;
+  const ps = state.paymentSettings;
+  const hi = state.lang === 'hi';
+  const statusTxt = b.due <= 0 ? 'PAID' : b.paid > 0 ? 'PARTIAL' : 'UNPAID';
+  const statusClr = b.due <= 0 ? '#15803d' : b.paid > 0 ? '#b45309' : '#b91c1c';
+
+  openModal(hi ? 'आइडियल ट्रांसपोर्ट बिल' : 'Transport Invoice', `
+    <div class="invoice-paper" id="printableInvoice">
+      <div class="inv-head">
+        <div>
+          <div class="inv-brand">🚛 ${esc(ps.bizName || 'Prabhat Transport Service')}</div>
+          <div style="font-size:11px;color:#475569;margin-top:2px;">Owned by Prabhat Vishwakarma</div>
+          ${ps.phone ? `<div style="font-size:11px;">📞 ${esc(ps.phone)}</div>` : ''}
+          ${ps.address ? `<div style="font-size:11px;">📍 ${esc(ps.address)}</div>` : ''}
+        </div>
+        <div style="text-align:right;">
+          <div style="font-weight:900;font-size:14px;color:#0f3d91;">INVOICE / बिल</div>
+          <div style="font-size:12px;"><b>No:</b> ${esc(b.billNo)}</div>
+          <div style="font-size:12px;"><b>Date:</b> ${b.date}</div>
+          <span style="display:inline-block;margin-top:4px;padding:2px 8px;border:1.5px solid ${statusClr};color:${statusClr};border-radius:6px;font-weight:900;font-size:11px;">${statusTxt}</span>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:12px;">
+        <div><b>Bill To (पार्टी):</b> ${esc(b.party)} ${b.phone ? '<br>📞 ' + esc(b.phone) : ''}</div>
+        <div><b>Vehicle (गाड़ी नं.):</b> ${esc(b.vehicleNo || '-')}</div>
+      </div>
+      <table class="inv-table">
+        <thead><tr><th>विवरण / Description</th><th style="text-align:right;">रकम (₹)</th></tr></thead>
+        <tbody>
+          <tr><td><b>रूट / Route:</b> ${esc(b.route)}${b.notes ? '<br><small>'+esc(b.notes)+'</small>' : ''}</td><td style="text-align:right;">${fmtINR(b.fare)}</td></tr>
+          ${b.extra > 0 ? `<tr><td>अतिरिक्त चार्ज / Extra Charges</td><td style="text-align:right;">${fmtINR(b.extra)}</td></tr>` : ''}
+          <tr><td><b>कुल राशि / Grand Total</b></td><td style="text-align:right;"><b>${fmtINR(b.total)}</b></td></tr>
+          <tr><td>प्राप्त / Paid Amount</td><td style="text-align:right;color:#15803d;"><b>${fmtINR(b.paid)}</b></td></tr>
+          <tr><td><b>शेष बकाया / Balance Due</b></td><td style="text-align:right;color:${b.due>0?'#b91c1c':'#15803d'};"><b>${fmtINR(b.due)}</b></td></tr>
+        </tbody>
+      </table>
+      ${(ps.upiQr || ps.upiId || ps.accNo) ? `
+        <div class="inv-pay-box">
+          <div style="flex:1;min-width:170px;font-size:12px;line-height:1.5;">
+            <div style="font-weight:900;color:#0f3d91;margin-bottom:3px;">💳 Payment / पेमेंट विवरण</div>
+            ${ps.upiId ? `<div><b>UPI ID:</b> ${esc(ps.upiId)}</div>` : ''}
+            ${ps.bankName ? `<div><b>Bank:</b> ${esc(ps.bankName)}</div>` : ''}
+            ${ps.accHolder ? `<div><b>A/C Name:</b> ${esc(ps.accHolder)}</div>` : ''}
+            ${ps.accNo ? `<div><b>A/C No:</b> ${esc(ps.accNo)}</div>` : ''}
+            ${ps.ifsc ? `<div><b>IFSC:</b> ${esc(ps.ifsc)}</div>` : ''}
+          </div>
+          ${ps.upiQr ? `<div style="text-align:center;"><img src="${ps.upiQr}" class="inv-qr" alt="UPI QR"><div style="font-size:10px;font-weight:800;margin-top:2px;">Scan & Pay</div></div>` : ''}
+        </div>` : ''}
+      <div style="text-align:right;font-size:11px;color:#64748b;margin-top:12px;">धन्यवाद! / Thank you — <b>Prabhat Vishwakarma</b></div>
+    </div>
+    <div class="btn-row no-print" style="margin-top:12px;">
+      <button class="btn btn-primary btn-sm" style="flex:1;" onclick="downloadBillPNG('${b.id}')">🖼️ ${hi?'बिल इमेज (PNG)':'Download PNG'}</button>
+      <button class="btn btn-outline btn-sm" style="flex:1;" onclick="window.print()">🖨️ ${hi?'प्रिंट / PDF':'Print / PDF'}</button>
+      <button class="btn btn-success btn-sm" style="flex:1;" onclick="shareBillWhatsApp('${b.id}')">💬 WhatsApp</button>
+    </div>
+  `);
+}
+
+function downloadBillPNG(billId) {
+  const b = state.bills.find(x => x.id === billId); if (!b) return;
+  const ps = state.paymentSettings;
+  const c = document.createElement('canvas');
+  c.width = 800; c.height = ps.upiQr ? 920 : 760;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = '#0f3d91'; ctx.lineWidth = 8; ctx.strokeRect(14, 14, c.width - 28, c.height - 28);
+
+  // Header
+  ctx.fillStyle = '#0f3d91'; ctx.fillRect(14, 14, c.width - 28, 108);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 30px sans-serif';
+  ctx.fillText(ps.bizName || 'Prabhat Transport Service', 36, 58);
+  ctx.font = '18px sans-serif'; ctx.fillStyle = '#fde68a';
+  ctx.fillText('Owned by Prabhat Vishwakarma' + (ps.phone ? '  |  Ph: ' + ps.phone : ''), 36, 92);
+
+  // Meta
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 22px sans-serif';
+  ctx.fillText(`INVOICE: ${b.billNo}`, 36, 165);
+  ctx.font = '20px sans-serif';
+  ctx.fillText(`Date: ${b.date}`, 560, 165);
+  ctx.fillText(`Party: ${b.party}` + (b.phone ? ` (${b.phone})` : ''), 36, 205);
+  ctx.fillText(`Vehicle: ${b.vehicleNo || '-'}`, 36, 240);
+
+  // Table Box
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+  ctx.fillStyle = '#eff6ff'; ctx.fillRect(36, 270, 728, 44);
+  ctx.strokeRect(36, 270, 728, 44);
+  ctx.fillStyle = '#0f3d91'; ctx.font = 'bold 20px sans-serif';
+  ctx.fillText('Description / Route', 50, 299); ctx.fillText('Amount', 640, 299);
+
+  const rows = [
+    [`Route: ${b.route}`, fmtINR(b.fare)],
+    ...(b.extra > 0 ? [['Extra Charges', fmtINR(b.extra)]] : []),
+    ['Grand Total', fmtINR(b.total)],
+    ['Paid Amount', fmtINR(b.paid)],
+    ['Balance Due', fmtINR(b.due)]
+  ];
+  let y = 314;
+  rows.forEach((r, idx) => {
+    ctx.strokeRect(36, y, 728, 48);
+    ctx.fillStyle = idx === rows.length - 1 && b.due > 0 ? '#b91c1c' : '#0f172a';
+    ctx.font = idx >= rows.length - 3 ? 'bold 20px sans-serif' : '19px sans-serif';
+    ctx.fillText(r[0].slice(0, 48), 50, y + 31);
+    ctx.fillText(r[1], 620, y + 31);
+    y += 48;
+  });
+
+  // Payment Section
+  y += 28;
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(36, y, 728, ps.upiQr ? 220 : 140);
+  ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(36, y, 728, ps.upiQr ? 220 : 140);
+  ctx.fillStyle = '#0f3d91'; ctx.font = 'bold 20px sans-serif';
+  ctx.fillText('Payment Details:', 54, y + 34);
+  ctx.fillStyle = '#0f172a'; ctx.font = '18px sans-serif';
+  let py = y + 66;
+  if (ps.upiId) { ctx.fillText(`UPI ID: ${ps.upiId}`, 54, py); py += 30; }
+  if (ps.bankName) { ctx.fillText(`Bank: ${ps.bankName}`, 54, py); py += 30; }
+  if (ps.accNo) { ctx.fillText(`A/C No: ${ps.accNo}  (${ps.accHolder || ''})`, 54, py); py += 30; }
+  if (ps.ifsc) { ctx.fillText(`IFSC: ${ps.ifsc}`, 54, py); }
+
+  const finish = () => {
+    c.toBlob(blob => {
+      downloadBlob(blob, `${b.billNo.replace(/[^a-zA-Z0-9-_]/g,'_')}.png`);
+      showToast(state.lang==='hi'?'बिल PNG डाउनलोड हो गया!':'Bill PNG downloaded!');
+    });
+  };
+  if (ps.upiQr) {
+    const qImg = new Image();
+    qImg.onload = () => { ctx.drawImage(qImg, 560, y + 20, 180, 180); finish(); };
+    qImg.onerror = finish;
+    qImg.src = ps.upiQr;
+  } else finish();
+}
+
+function shareBillWhatsApp(billId) {
+  const b = state.bills.find(x => x.id === billId); if (!b) return;
+  const ps = state.paymentSettings;
+  const msg = `*🧾 ${ps.bizName || 'Prabhat Transport'}*\n*Bill No:* ${b.billNo} | *Date:* ${b.date}\n*Party:* ${b.party}\n*Vehicle:* ${b.vehicleNo || '-'}\n*Route:* ${b.route}\n------------------\n*Total:* ${fmtINR(b.total)}\n*Paid:* ${fmtINR(b.paid)}\n*Balance Due:* ${fmtINR(b.due)}\n------------------\n${ps.upiId ? '💳 *UPI ID:* ' + ps.upiId + '\n' : ''}${ps.accNo ? '🏦 *A/C:* ' + ps.accNo + ' | *IFSC:* ' + ps.ifsc + '\n' : ''}Owned by Prabhat Vishwakarma`;
+  const ph = normMobile(b.phone);
+  window.open(`https://wa.me/${ph ? '91'+ph : ''}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+/* ================= DUES TAB (AUTO-SYNCED WITH BILLS) ================= */
+function renderDuesTab() {
+  const hi = state.lang === 'hi';
+  const tripDues = state.trips.filter(x => Number(x.due) > 0);
+  const standaloneBillDues = state.bills.filter(b => !b.tripId && Number(b.due) > 0);
+  const totalAmt = tripDues.reduce((s,x)=>s+Number(x.due),0) + standaloneBillDues.reduce((s,b)=>s+Number(b.due),0);
+  const totalCnt = tripDues.length + standaloneBillDues.length;
+
+  document.getElementById('duesSummaryGrid').innerHTML = `
+    <div class="stat-box red"><div class="stat-label">${hi?'कुल बकाया रकम':'Total Pending Amount'}</div><div class="stat-val">${fmtINR(totalAmt)}</div></div>
+    <div class="stat-box amber"><div class="stat-label">${hi?'बकाया पार्टियां / बिल':'Pending Entries'}</div><div class="stat-val">${totalCnt}</div></div>
+  `;
+  const box = document.getElementById('duesListContainer');
+  if (!totalCnt) {
+    box.innerHTML = `<div style="text-align:center;padding:20px;color:var(--success);font-weight:800;">🎉 ${hi?'कोई उधारी बकाया नहीं है!':'All dues are cleared!'}</div>`;
+    return;
+  }
+  box.innerHTML = tripDues.map(tr => `
+    <div class="item-card">
+      <div class="item-top">
+        <div>
+          <div class="item-title">👤 ${esc(tr.party)} ${tr.phone ? '• ' + esc(tr.phone) : ''}</div>
+          <div class="item-meta">📅 ${tr.date} • ${esc(tr.from)} ➔ ${esc(tr.to)}<br>${hi?'कुल':'Total'}: ${fmtINR(tr.fare)} | ${hi?'जमा':'Paid'}: ${fmtINR(tr.paid)}</div>
+        </div>
+        <span class="badge badge-red">${fmtINR(tr.due)}</span>
+      </div>
+      <div class="item-actions">
+        <button class="btn btn-success btn-sm" onclick="settleDue('trip','${tr.id}')">✅ ${hi?'जमा लिखें':'Receive Payment'}</button>
+        <button class="btn btn-accent btn-sm" onclick="shareTripWhatsApp('${tr.id}')">💬 ${hi?'रिमाइंडर भेजें':'Reminder'}</button>
+      </div>
+    </div>
+  `).join('') + standaloneBillDues.map(b => `
+    <div class="item-card">
+      <div class="item-top">
+        <div>
+          <div class="item-title">🧾 ${esc(b.billNo)} • ${esc(b.party)}</div>
+          <div class="item-meta">📅 ${b.date} • ${esc(b.route)}</div>
+        </div>
+        <span class="badge badge-red">${fmtINR(b.due)}</span>
+      </div>
+      <div class="item-actions">
+        <button class="btn btn-success btn-sm" onclick="settleDue('bill','${b.id}')">✅ ${hi?'जमा लिखें':'Receive Payment'}</button>
+        <button class="btn btn-accent btn-sm" onclick="shareBillWhatsApp('${b.id}')">💬 ${hi?'रिमाइंडर':'Reminder'}</button>
+      </div>
+    </div>
+  `).join('');
+}
+function settleDue(kind, id) {
+  const hi = state.lang === 'hi';
+  const item = kind === 'trip' ? state.trips.find(x => x.id === id) : state.bills.find(x => x.id === id);
+  if (!item) return;
+  const input = prompt(hi ? `कितने रुपये प्राप्त हुए? (कुल बकाया: ₹${item.due})` : `Amount received? (Pending: ₹${item.due})`, item.due);
+  if (input === null) return;
+  const rcv = Math.max(0, Number(input) || 0);
+  if (rcv <= 0) return;
+  item.paid = Number(item.paid || 0) + rcv;
+  item.due = Math.max(0, Number(item.due) - rcv);
+  // Sync with linked bill(s) so Bills & Dues always match!
+  if (kind === 'trip') {
+    state.bills.filter(b => b.tripId === id).forEach(b => {
+      b.paid = Math.min(b.total, Number(b.paid || 0) + rcv);
+      b.due = Math.max(0, b.total - b.paid);
+    });
+  }
+  saveState(); updateDuesDot(); renderDuesTab();
+  showToast(hi ? 'पेमेंट अपडेट और बिल सिंक हो गया!' : 'Payment recorded & synced!');
+}
+
+/* ================= FAMILY TAB ================= */
+function renderFamilyTab() {
+  const hi = state.lang === 'hi';
+  const ym = todayStr().slice(0, 7);
+  const mExp = state.familyExpenses.filter(x => x.date.startsWith(ym)).reduce((s,x)=>s+Number(x.amount||0),0);
+  const feeExp = state.familyExpenses.filter(x => x.category === 'Fees').reduce((s,x)=>s+Number(x.amount||0),0);
+
+  document.getElementById('familyStatsGrid').innerHTML = `
+    <div class="stat-box amber"><div class="stat-label">${hi?'इस माह घरेलू खर्च':'This Month Home Exp'}</div><div class="stat-val">${fmtINR(mExp)}</div></div>
+    <div class="stat-box blue"><div class="stat-label">${hi?'कुल बच्चों की फीस':'Total Education Fees'}</div><div class="stat-val">${fmtINR(feeExp)}</div></div>
+  `;
+  const mBox = document.getElementById('familyMembersList');
+  mBox.innerHTML = !state.familyMembers.length
+    ? `<div style="color:var(--text-muted);font-size:13px;">${hi?'पत्नी, बेटा, बेटी आदि का नाम जोड़ें।':'Add Wife, Son, Daughter, etc.'}</div>`
+    : state.familyMembers.map(m => `
+        <div class="item-card" style="display:flex;justify-content:space-between;align-items:center;">
+          <div><div class="item-title">👤 ${esc(m.name)} <span class="badge badge-blue">${esc(m.relation)}</span></div>
+            ${m.note ? `<div class="item-meta">${esc(m.note)}</div>` : ''}</div>
+          <button class="btn btn-outline btn-sm" onclick="deleteMember('${m.id}')">🗑️</button>
+        </div>`).join('');
+
+  const eBox = document.getElementById('familyExpList');
+  const exps = [...state.familyExpenses].sort((a,b) => b.date.localeCompare(a.date));
+  eBox.innerHTML = !exps.length
+    ? `<div style="color:var(--text-muted);font-size:13px;">${hi?'अभी कोई घरेलू खर्च या फीस दर्ज नहीं है।':'No family expenses recorded yet.'}</div>`
+    : exps.map(x => `
+        <div class="item-card">
+          <div class="item-top">
+            <div>
+              <div class="item-title">${esc(x.category)} • ${esc(x.memberName || (hi?'परिवार':'Family'))}</div>
+              <div class="item-meta">📅 ${x.date} ${x.note ? '• ' + esc(x.note) : ''}</div>
+            </div>
+            <span class="badge badge-amber">${fmtINR(x.amount)}</span>
+          </div>
+          <div class="item-actions"><button class="btn btn-outline btn-sm" onclick="deleteFamExp('${x.id}')">🗑️</button></div>
+        </div>`).join('');
+}
+function openAddMemberModal() {
+  const hi = state.lang === 'hi';
+  openModal(hi ? 'परिवार का सदस्य जोड़ें' : 'Add Family Member', `
+    <form onsubmit="saveMember(event)">
+      <div class="form-grid">
+        <div class="form-full"><label>${hi?'नाम':'Name'}</label><input type="text" id="fmName" required></div>
+        <div class="form-full"><label>${hi?'रिश्ता':'Relation'}</label>
+          <select id="fmRel">
+            <option value="Wife / पत्नी">Wife / पत्नी</option>
+            <option value="Son / बेटा">Son / बेटा</option>
+            <option value="Daughter / बेटी">Daughter / बेटी</option>
+            <option value="Parents / माता-पिता">Parents / माता-पिता</option>
+            <option value="Other / अन्य">Other / अन्य</option>
+          </select>
+        </div>
+        <div class="form-full"><label>${hi?'स्कूल / कक्षा / नोट':'School / Class / Note'}</label><input type="text" id="fmNote"></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:12px;">💾 ${hi?'सेव करें':'Save'}</button>
+    </form>
+  `);
+}
+function saveMember(e) {
+  e.preventDefault();
+  state.familyMembers.push({
+    id: uid(), name: document.getElementById('fmName').value.trim(),
+    relation: document.getElementById('fmRel').value, note: document.getElementById('fmNote').value.trim()
+  });
+  saveState(); closeModal(); renderFamilyTab();
+  showToast(state.lang==='hi'?'सदस्य जुड़ गया!':'Member added!');
+}
+function deleteMember(id) {
+  if (!confirm(state.lang==='hi'?'हटाएं?':'Delete?')) return;
+  state.familyMembers = state.familyMembers.filter(x => x.id !== id);
+  saveState(); renderFamilyTab();
+}
+function openAddFamilyExpModal() {
+  const hi = state.lang === 'hi';
+  openModal(hi ? 'घरेलू खर्च / फीस जोड़ें' : 'Add Family Expense / Fees', `
+    <form onsubmit="saveFamExp(event)">
+      <div class="form-grid">
+        <div><label>${hi?'तारीख':'Date'}</label><input type="date" id="feDate" required value="${todayStr()}"></div>
+        <div><label>${hi?'रकम (₹)':'Amount (₹)'}</label><input type="number" id="feAmt" required min="1"></div>
+        <div><label>${hi?'सदस्य चुनें':'Member'}</label>
+          <select id="feMem">
+            <option value="">${hi?'पूरा परिवार':'Whole Family'}</option>
+            ${state.familyMembers.map(m => `<option value="${m.id}">${esc(m.name)} (${esc(m.relation)})</option>`).join('')}
+          </select>
+        </div>
+        <div><label>${hi?'श्रेणी':'Category'}</label>
+          <select id="feCat">
+            <option value="Fees">🎓 School / College Fees</option>
+            <option value="Household">🛒 राशन / Household</option>
+            <option value="Medical">🏥 दवाई / Medical</option>
+            <option value="Bills">💡 बिजली / रिचार्ज</option>
+            <option value="Shopping">🛍️ कपड़े / Shopping</option>
+            <option value="Other">📌 अन्य / Other</option>
+          </select>
+        </div>
+        <div class="form-full"><label>${hi?'विवरण / नोट':'Note'}</label><input type="text" id="feNote"></div>
+      </div>
+      <button type="submit" class="btn btn-accent btn-block" style="margin-top:12px;">💾 ${hi?'खर्च सेव करें':'Save Expense'}</button>
+    </form>
+  `);
+}
+function saveFamExp(e) {
+  e.preventDefault();
+  const mid = document.getElementById('feMem').value;
+  const m = state.familyMembers.find(x => x.id === mid);
+  state.familyExpenses.unshift({
+    id: uid(), date: document.getElementById('feDate').value,
+    memberId: mid, memberName: m ? m.name : '',
+    category: document.getElementById('feCat').value,
+    amount: Number(document.getElementById('feAmt').value) || 0,
+    note: document.getElementById('feNote').value.trim()
+  });
+  saveState(); closeModal(); renderFamilyTab();
+  showToast(state.lang==='hi'?'खर्च सेव हो गया!':'Expense saved!');
+}
+function deleteFamExp(id) {
+  if (!confirm(state.lang==='hi'?'हटाएं?':'Delete?')) return;
+  state.familyExpenses = state.familyExpenses.filter(x => x.id !== id);
+  saveState(); renderFamilyTab();
+}
+
+/* ================= REPORTS, EXCEL, CSV & FULL BACKUP ================= */
+function setReportPeriod(p, btn) {
+  reportPeriod = p;
+  document.querySelectorAll('#reportPeriodTabs .sub-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderReports();
+}
+function inPeriod(dateStr, refDateStr, period) {
+  if (!dateStr) return false;
+  if (period === 'daily') return dateStr === refDateStr;
+  if (period === 'monthly') return dateStr.slice(0, 7) === refDateStr.slice(0, 7);
+  if (period === 'yearly') return dateStr.slice(0, 4) === refDateStr.slice(0, 4);
+  if (period === 'weekly') {
+    const d = new Date(dateStr + 'T00:00:00');
+    const r = new Date(refDateStr + 'T00:00:00');
+    const diff = (r - d) / 86400000;
+    return diff >= 0 && diff < 7;
+  }
+  return true;
+}
+function getFilteredReportData() {
+  const ref = document.getElementById('reportDateInput').value || todayStr();
+  const vf = document.getElementById('reportVehicleFilter').value || 'all';
+  const matchV = (x) => vf === 'all' || x.vehicleId === vf;
+  const trips = state.trips.filter(x => matchV(x) && inPeriod(x.date, ref, reportPeriod));
+  const fuels = state.fuels.filter(x => matchV(x) && inPeriod(x.date, ref, reportPeriod));
+  const svcs = state.services.filter(x => matchV(x) && inPeriod(x.date, ref, reportPeriod));
+  const fam = state.familyExpenses.filter(x => inPeriod(x.date, ref, reportPeriod));
+  return { ref, vf, trips, fuels, svcs, fam };
+}
+function renderReports() {
+  const di = document.getElementById('reportDateInput');
+  if (!di.value) di.value = todayStr();
+  const vs = document.getElementById('reportVehicleFilter');
+  const prevVal = vs.value || 'all';
+  vs.innerHTML = `<option value="all">${t('allVehicles')}</option>` + state.vehicles.map(v => `<option value="${v.id}">${esc(v.number)} (${v.type})</option>`).join('');
+  vs.value = prevVal;
+
+  const hi = state.lang === 'hi';
+  const { trips, fuels, svcs, fam } = getFilteredReportData();
+  const fare = trips.reduce((s,x)=>s+Number(x.fare||0),0);
+  const due = trips.reduce((s,x)=>s+Number(x.due||0),0);
+  const fuelExp = fuels.reduce((s,x)=>s+Number(x.amount||0),0);
+  const svcExp = svcs.reduce((s,x)=>s+Number(x.cost||0),0);
+  const otherExp = trips.reduce((s,x)=>s+Number(x.otherExp||0),0);
+  const bizExp = fuelExp + svcExp + otherExp;
+  const netProfit = fare - bizExp;
+  const famExp = fam.reduce((s,x)=>s+Number(x.amount||0),0);
+
+  document.getElementById('reportStatsGrid').innerHTML = `
+    <div class="stat-box blue"><div class="stat-label">${hi?'कुल भाड़ा (आय)':'Total Fare (Income)'}</div><div class="stat-val">${fmtINR(fare)}</div></div>
+    <div class="stat-box red"><div class="stat-label">${hi?'कुल गाड़ी खर्च (ईंधन+सर्विस)':'Vehicle Expenses'}</div><div class="stat-val">${fmtINR(bizExp)}</div></div>
+    <div class="stat-box ${netProfit>=0?'green':'red'}"><div class="stat-label">${hi?'शुद्ध व्यापार मुनाफा':'Transport Net Profit'}</div><div class="stat-val">${fmtINR(netProfit)}</div></div>
+    <div class="stat-box amber"><div class="stat-label">${hi?'घरेलू खर्च (अलग)':'Family Exp (Separate)'}</div><div class="stat-val">${fmtINR(famExp)}</div></div>
+  `;
+
+  // Animated Bar Chart
+  const maxVal = Math.max(fare, bizExp, Math.max(0, netProfit), famExp, 1);
+  const bars = [
+    { lbl: hi?'भाड़ा':'Income', val: fare, clr: '#2563eb' },
+    { lbl: hi?'गाड़ी खर्च':'Biz Exp', val: bizExp, clr: '#dc2626' },
+    { lbl: hi?'मुनाफा':'Profit', val: Math.max(0, netProfit), clr: '#16a34a' },
+    { lbl: hi?'परिवार':'Family', val: famExp, clr: '#d97706' }
+  ];
+  document.getElementById('reportChart').innerHTML = bars.map(b => {
+    const h = Math.max(4, Math.round((b.val / maxVal) * 95));
+    return `<div class="chart-col"><div class="chart-val">${fmtINR(b.val)}</div><div class="chart-bar" style="height:${h}px;background:${b.clr};"></div><div class="chart-lbl">${b.lbl}</div></div>`;
+  }).join('');
+}
+
+function exportExcel() {
+  const { ref, trips, fuels, svcs, fam } = getFilteredReportData();
+  const vMap = Object.fromEntries(state.vehicles.map(v => [v.id, v.number]));
+  const tbl = (title, headers, rows) => `
+    <h3>${title}</h3>
+    <table border="1" style="border-collapse:collapse;margin-bottom:16px;">
+      <tr style="background:#0f3d91;color:#fff;">${headers.map(h=>`<th>${h}</th>`).join('')}</tr>
+      ${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}
+    </table>`;
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>
+    <h2>Prabhat Transport & Family Diary (${reportPeriod.toUpperCase()} - ${ref})</h2>
+    ${tbl('Trips / Bhada', ['Date','Vehicle','Party','From','To','Return','Fare','Paid','Due','Other Exp'], trips.map(x=>[x.date,vMap[x.vehicleId]||'',x.party,x.from,x.to,x.ret,x.fare,x.paid,x.due,x.otherExp]))}
+    ${tbl('Fuel Log', ['Date','Vehicle','Odometer','Litres','Amount','Note'], fuels.map(x=>[x.date,vMap[x.vehicleId]||'',x.odo,x.litres,x.amount,x.note]))}
+    ${tbl('Servicing', ['Date','Vehicle','Odometer','Work','Mechanic','Cost','Next Due Km'], svcs.map(x=>[x.date,vMap[x.vehicleId]||'',x.odo,x.work,x.mechanic,x.cost,x.nextDueKm]))}
+    ${tbl('Family Expenses', ['Date','Member','Category','Amount','Note'], fam.map(x=>[x.date,x.memberName||'Family',x.category,x.amount,x.note]))}
+  </body></html>`;
+  downloadBlob(new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }), `Prabhat_Report_${reportPeriod}_${ref}.xls`);
+  showToast(state.lang==='hi'?'Excel फाइल डाउनलोड हो गई!':'Excel file downloaded!');
+}
+function exportCSV() {
+  const { ref, trips } = getFilteredReportData();
+  const vMap = Object.fromEntries(state.vehicles.map(v => [v.id, v.number]));
+  const lines = [['Date','Vehicle','Party','From','To','Return','Fare','Paid','Due','OtherExp'].join(',')];
+  trips.forEach(x => {
+    lines.push([x.date, vMap[x.vehicleId]||'', x.party, x.from, x.to, x.ret, x.fare, x.paid, x.due, x.otherExp].map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(','));
+  });
+  downloadBlob(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }), `Prabhat_Trips_${reportPeriod}_${ref}.csv`);
+  showToast(state.lang==='hi'?'CSV फाइल डाउनलोड हो गई!':'CSV downloaded!');
+}
+
+async function exportFullBackup() {
+  const files = await getAllFilesIDB();
+  const payload = { version: 4, exportedAt: new Date().toISOString(), state, files };
+  downloadBlob(new Blob([JSON.stringify(payload)], { type: 'application/json' }), `Prabhat_Full_Backup_${todayStr()}.json`);
+  showToast(state.lang==='hi'?'फुल बैकअप (कागजात सहित) डाउनलोड हो गया!':'Full backup downloaded!');
+}
+function restoreFullBackup(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = async () => {
+    try {
+      const data = JSON.parse(r.result);
+      if (!data.state) throw new Error('Invalid');
+      state = Object.assign(JSON.parse(JSON.stringify(defaultState)), data.state);
+      saveState();
+      if (Array.isArray(data.files)) {
+        for (const fl of data.files) {
+          await saveFileIDB(fl.id, fl.name, fl.type, fl.dataUrl).catch(()=>{});
+        }
+      }
+      applyTheme(); applyTranslations(); syncOwnerPhotos(); renderCurrentTab();
+      showToast(state.lang==='hi'?'पूरा डेटा रिस्टोर हो गया!':'Backup restored successfully!');
+    } catch { showToast('Invalid backup file', '❌'); }
+  };
+  r.readAsText(f);
+}
+
+/* ================= BOOTSTRAP ================= */
+(async function init() {
+  await initIDB();
+  applyTheme();
+  applyTranslations();
+  syncOwnerPhotos();
+  renderLockScreen();
+})();
+</script>
+</body>
+</html>
